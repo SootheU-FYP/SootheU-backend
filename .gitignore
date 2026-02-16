@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+.vscode/
+*.pgsql
+*/migrations/*
+!*/migrations/__init__.py
