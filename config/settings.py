@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     # Local apps
      'features.users',
      'features.appointments',
+     'features.clients',
+     'features.therapists',
 ]
 
 MIDDLEWARE = [
