@@ -44,9 +44,10 @@ INSTALLED_APPS = [
      'rest_framework',
     # Local apps
      'features.users',
-     'features.appointments',
      'features.clients',
      'features.therapists',
+     'features.slots',
+     'features.appointments',
 ]
 
 MIDDLEWARE = [
