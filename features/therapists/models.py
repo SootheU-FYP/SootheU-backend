@@ -9,7 +9,7 @@ class Therapist(models.Model):
         related_name="therapist_profile"
     )
 
-    education = models.JSONField(default=list)
+    education = models.JSONField(default=list) #JSONField is used for lists of strings
     location = models.CharField(max_length=255)
     specialization = models.CharField(max_length=255)
     experience = models.JSONField(default=list)
