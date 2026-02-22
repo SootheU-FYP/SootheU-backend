@@ -35,7 +35,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     # Default primaty key "id" is automatically added by Django
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=255)
-    phone = models.CharField(max_length=20, blank=True, null=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CLIENT)
 
     created_at = models.DateTimeField(auto_now_add=True)

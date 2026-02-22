@@ -11,7 +11,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
             "id",
             "email",
             "name",
-            "phone",
             "role",
             "password",
         ]
@@ -28,7 +27,6 @@ class UserReadSerializer(serializers.ModelSerializer):
             "id",
             "email",
             "name",
-            "phone",
             "role",
             "created_at",
             "updated_at",
@@ -42,7 +40,6 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             "name",
-            "phone",
             "password",
         ]
 
