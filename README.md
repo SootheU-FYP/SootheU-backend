@@ -84,6 +84,10 @@ DEBUG=True
 SECRET_KEY=your-secret-key
 DATABASE_URL=postgres://postgres:password@localhost:5432/sootheu_db
 ```
+## Make Migrations
+```
+python manage.py makemigrations
+```
 ## Run Migrations
 ```
 python manage.py migrate
