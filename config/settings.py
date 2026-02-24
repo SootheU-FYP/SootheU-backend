@@ -48,6 +48,8 @@ INSTALLED_APPS = [
      'features.therapists',
      'features.slots',
      'features.appointments',
+     'features.mood_trackers',
+     'features.coping_mechanisms',
 ]
 
 MIDDLEWARE = [
