@@ -48,6 +48,7 @@ INSTALLED_APPS = [
      'features.therapists',
      'features.slots',
      'features.appointments',
+     'features.intake_forms',
      'features.mood_trackers',
      'features.coping_mechanisms',
 ]

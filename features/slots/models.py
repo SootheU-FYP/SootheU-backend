@@ -1,5 +1,5 @@
 from django.db import models
-from therapists.models import Therapist
+from features.therapists.models import Therapist
 
 class Slot(models.Model):
     therapist = models.ForeignKey(Therapist, on_delete=models.CASCADE, related_name='slots')
