@@ -12,10 +12,9 @@ class RegisterView(APIView):
 
     def post(self, request):
         serializer = UserCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True) # Automatically raises a 400 error if validation fails, with details in the response with custom exception handler
 
-        if serializer.is_valid():
-            user = UserService.register_user(serializer.validated_data)
-            response_serializer = UserReadSerializer(user)
-            return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+        user = UserService.register_user(serializer.validated_data)
+        response_serializer = UserReadSerializer(user)
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)

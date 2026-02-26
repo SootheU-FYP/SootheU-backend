@@ -1,6 +1,6 @@
 from django.db import transaction, models
 from django.db.models import F
-from django.core.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError, NotFound
 from django.utils import timezone
 from django.db.models.functions import Cast
 from django.db.models import DurationField
@@ -45,7 +45,7 @@ class SlotService:
         try:
             slot = Slot.objects.select_for_update().get(id=slot_id) # Lock the slot for update to prevent race conditions and stops double booking in concurrent requests
         except Slot.DoesNotExist:
-            raise ValidationError('Slot does not exist')
+            raise NotFound('Slot does not exist')
         
         if slot.is_booked:
             raise ValidationError('Slot is already booked')

@@ -1,13 +1,14 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.base_user import BaseUserManager
+from django.core.exceptions import ValidationError
 
 #--------------- Custom User Manager -------------------
 class UserManager(BaseUserManager):
 
     def create_user(self, email, name, password=None, **extra_fields):
         if not email:
-            raise ValueError('The Email field must be set')
+            raise ValidationError('The Email field must be set')
         email = self.normalize_email(email)
         user = self.model(email=email, name=name, **extra_fields)
         user.set_password(password)
