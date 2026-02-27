@@ -19,6 +19,18 @@ class UserCreateSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
 
+# ------------------- Login Serializer -------------------
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+
+
+# ------------------- Refresh Serializer -------------------
+
+class RefreshSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
+
 # ------------------- User Read Serializer -------------------
 class UserReadSerializer(serializers.ModelSerializer):
     class Meta:
