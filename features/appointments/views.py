@@ -46,3 +46,18 @@ class SubmitIntakeView(APIView):
             response_serializer.data,
             status=status.HTTP_200_OK,
         )
+
+
+class AppointmentDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, appointment_id):
+        appointment = AppointmentService.get_appointment_details(
+            user=request.user,
+            appointment_id=appointment_id,
+        )
+        
+        response_serializer = AppointmentSerializer(appointment)
+        return Response(
+            response_serializer.data
+        )
