@@ -6,10 +6,13 @@ from features.slots.models import Slot
 # Create your models here.
 class Appointment(models.Model):
     class AppointmentStatus(models.TextChoices):
-        PENDING = 'PENDING', 'Pending'
-        SCHEDULED = 'SCHEDULED', 'Scheduled'
-        COMPLETED = 'COMPLETED', 'Completed'
-        CANCELLED = 'CANCELLED', 'Cancelled'
+        RESERVED = "RESERVED", "Slot Reserved"
+        INTAKE_COMPLETED = "INTAKE_COMPLETED", "Intake Completed"
+        PAYMENT_PENDING = "PAYMENT_PENDING", "Payment Pending"
+        SCHEDULED = "SCHEDULED", "Scheduled"
+        COMPLETED = "COMPLETED", "Completed"
+        CANCELLED = "CANCELLED", "Cancelled"
+        EXPIRED = "EXPIRED", "Expired"
     
     client = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='appointments', limit_choices_to={'role': User.Role.CLIENT}
@@ -18,7 +21,8 @@ class Appointment(models.Model):
     slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='appointments')
     scheduled_start = models.DateTimeField()
     scheduled_end = models.DateTimeField()
-    status = models.CharField(max_length=20, choices=AppointmentStatus.choices, default=AppointmentStatus.PENDING)
+    status = models.CharField(max_length=20, choices=AppointmentStatus.choices, default=AppointmentStatus.RESERVED)
+    expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
