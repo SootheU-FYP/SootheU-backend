@@ -1,0 +1,60 @@
+from django.utils import timezone
+from datetime import timedelta
+from django.db import transaction
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from features.appointments.models import Appointment
+from features.intake_forms.services import IntakeFormService
+from features.slots.models import Slot
+from features.users.models import User
+
+RESERVATION_TIMEOUT_MINUTES = 15
+
+
+class AppointmentService:
+
+    @staticmethod
+    @transaction.atomic
+    def reserve_appointment_slot(*, user, client, therapist_id, slot_id):
+        # Add a check to ensure that only clients can reserve appointments
+        if user.role != User.Role.CLIENT:
+            raise PermissionDenied("Only clients can reserve appointments.")
+
+        try:
+            slot = Slot.objects.select_for_update().get(id=slot_id, therapist_id=therapist_id) # Lock the slot row for update to prevent race conditions
+        except Slot.DoesNotExist:
+            raise ValidationError("Slot does not exist.")
+        
+        if slot.start_time <= timezone.now():
+            raise ValidationError("Cannot book past slot.")
+        
+        # Check if the slot is already booked or has an active appointment
+        if Appointment.objects.filter(
+            slot=slot,
+            status__in=[
+                Appointment.AppointmentStatus.RESERVED,
+                Appointment.AppointmentStatus.PAYMENT_PENDING,
+                Appointment.AppointmentStatus.SCHEDULED,
+            ],
+        ).exists():
+            raise ValidationError("Slot already reserved.")
+        
+        # Calculate the end time of the appointment based on the slot's start time and duration
+        slot_end_time = slot.start_time + timedelta(minutes=slot.duration)
+
+        # Create the appointment with the reserved status and set the expiration time
+        appointment = Appointment.objects.create(
+            client=client,
+            therapist=slot.therapist,
+            slot=slot,
+            scheduled_start=slot.start_time,
+            scheduled_end=slot_end_time,
+            status=Appointment.AppointmentStatus.RESERVED,
+            expires_at=timezone.now() + timedelta(minutes=RESERVATION_TIMEOUT_MINUTES)
+        )
+
+        # Mark the slot as booked
+        slot.is_booked = True
+        slot.save()
+
+        return appointment
+    

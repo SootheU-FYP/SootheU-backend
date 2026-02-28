@@ -1,6 +1,5 @@
 from django.db import IntegrityError, transaction
-from rest_framework.exceptions import PermissionDenied, ValidationError
-from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import ValidationError
 
 from features.appointments.models import Appointment
 from .models import IntakeForm
@@ -10,53 +9,33 @@ class IntakeFormService:
 
     @staticmethod
     @transaction.atomic
-    def create_intake_form(appointment_id: str, data: dict) -> IntakeForm:
-        # Validate appointment existence
-        appointment = get_object_or_404(Appointment, appointment_id=appointment_id)
+    def create_intake_form(appointment: Appointment, data: dict) -> IntakeForm:
 
-        ''' Adding it after Alishba adds authentication
-        # Authorization check
-        if appointment.client != user:
-            raise PermissionDenied("You are not allowed to submit intake for this appointment.")
-        '''
-        # Status validation
-        if appointment.status not in [
-            Appointment.AppointmentStatus.PENDING,
-            Appointment.AppointmentStatus.CONFIRMED,
-        ]:
-            raise ValidationError("Cannot submit intake form for this appointment status.")
+        if appointment.status != Appointment.AppointmentStatus.RESERVED:
+            raise ValidationError("Intake allowed only for reserved appointments.")
 
-
-        # Enforce consent
-        if not data.get("consent", False):
-            raise ValidationError("Consent must be accepted before submission.")
-
+        if not data.get("consent"):
+            raise ValidationError("Consent required.")
+        
         try:
-            intake_form = IntakeForm.objects.create(
+            # Use get_or_create to ensure only one intake form per appointment, even under concurrent requests
+            intake_form, created = IntakeForm.objects.get_or_create(
                 appointment=appointment,
-                reasons=data.get("reasons", []),
-                other_reason=data.get("other_reason"),
-                description=data.get("description"),
-                emotional_state=data.get("emotional_state"),
-                session_style=data.get("session_style"),
-                consent=True,
+                defaults=data
             )
+            # If the intake form already exists, we consider it a duplicate submission
+            if not created:
+                raise ValidationError("Intake already submitted.")
+
         except IntegrityError:
-            raise ValidationError("Intake form already submitted for this appointment.")
+            # This can happen if two requests try to create an intake form for the same appointment at the same time
+            raise ValidationError("A database error occurred. Intake might already exist.")
 
         return intake_form
 
     @staticmethod
     def get_intake_form_by_appointment(appointment_id: str) -> IntakeForm:
-        appointment = get_object_or_404(Appointment, appointment_id=appointment_id)
-
-        ''' Adding it after Alishba adds authentication
-        # Authorization check
-        if appointment.client != user and appointment.therapist.user != user:
-            raise PermissionDenied("You are not allowed to view this intake form.")
-        '''
-        
         try:
-            return appointment.intake_form
+            return IntakeForm.objects.get(appointment_id=appointment_id)
         except IntakeForm.DoesNotExist:
             raise ValidationError("No intake form found for this appointment.")

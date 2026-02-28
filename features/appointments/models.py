@@ -1,5 +1,5 @@
 from django.db import models
-from features.users.models import User
+from features.clients.models import Client
 from features.therapists.models import Therapist
 from features.slots.models import Slot
 
@@ -14,9 +14,7 @@ class Appointment(models.Model):
         CANCELLED = "CANCELLED", "Cancelled"
         EXPIRED = "EXPIRED", "Expired"
     
-    client = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name='appointments', limit_choices_to={'role': User.Role.CLIENT}
-    )
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='appointments')
     therapist = models.ForeignKey(Therapist, on_delete=models.CASCADE, related_name='appointments')
     slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='appointments')
     scheduled_start = models.DateTimeField()
@@ -27,4 +25,4 @@ class Appointment(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Appointment {self.id} - {self.client.email} with {self.therapist.user.email} at {self.scheduled_start}"
+        return f"Appointment {self.id} - {self.client.user.email} with {self.therapist.user.email} at {self.scheduled_start}"
