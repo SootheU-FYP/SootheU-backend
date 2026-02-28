@@ -62,18 +62,25 @@ class AppointmentService:
     @transaction.atomic
     def submit_appointment_intake(*, user, appointment_id, intake_data):
 
+        # Lock the appointment row for update to prevent race conditions
         appointment = Appointment.objects.select_for_update().get(id=appointment_id)
 
         if user.role != User.Role.CLIENT or user != appointment.client.user:
             raise PermissionDenied("Only clients that own the appointment can submit intake forms.")
+        
+        # Ensure that the appointment is in a state where intake can be submitted or updated
+        if appointment.status not in [
+            Appointment.AppointmentStatus.RESERVED,
+            Appointment.AppointmentStatus.INTAKE_COMPLETED,
+        ]:
+            raise ValidationError("Intake cannot be modified in current appointment state.")
+        
+        IntakeFormService.create_or_update_intake_form(appointment, intake_data)
 
-        if appointment.status != Appointment.AppointmentStatus.RESERVED:
-            raise ValidationError("Invalid state transition. Intake can only be submitted for reserved appointments.")
-
-        IntakeFormService.create_intake_form(appointment, intake_data)
-
-        appointment.status = Appointment.AppointmentStatus.INTAKE_COMPLETED
-        appointment.save(update_fields=["status"])
+        # If the appointment was just reserved, we update its status to indicate that intake has been completed
+        if appointment.status == Appointment.AppointmentStatus.RESERVED:
+            appointment.status = Appointment.AppointmentStatus.INTAKE_COMPLETED
+            appointment.save(update_fields=["status"])
 
         return appointment
     
