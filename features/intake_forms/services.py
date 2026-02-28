@@ -11,9 +11,6 @@ class IntakeFormService:
     @transaction.atomic
     def create_intake_form(appointment: Appointment, data: dict) -> IntakeForm:
 
-        if appointment.status != Appointment.AppointmentStatus.RESERVED:
-            raise ValidationError("Intake allowed only for reserved appointments.")
-
         if not data.get("consent"):
             raise ValidationError("Consent required.")
         

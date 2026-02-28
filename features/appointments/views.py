@@ -29,3 +29,20 @@ class ReserveAppointmentView(APIView):
             response_serializer.data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class SubmitIntakeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, appointment_id):
+        appointment = AppointmentService.submit_appointment_intake(
+            user=request.user,
+            appointment_id=appointment_id,
+            intake_data=request.data,
+        )
+
+        response_serializer = AppointmentSerializer(appointment)
+        return Response(
+            response_serializer.data,
+            status=status.HTTP_200_OK,
+        )
