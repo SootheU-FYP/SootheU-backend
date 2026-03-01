@@ -27,3 +27,21 @@ class MarkAllNotificationsAsReadView(APIView):
             status=status.HTTP_200_OK
         )
 
+
+class DeleteNotificationView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, notification_id):
+        NotificationService.delete_notification(request.user, notification_id)
+        return Response({"message": "Notification deleted"}, status=status.HTTP_204_NO_CONTENT)
+
+
+class DeleteAllNotificationsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request):
+        NotificationService.delete_all_user_notifications(request.user)
+        return Response(
+            {"message": "All notifications deleted"},
+            status=status.HTTP_204_NO_CONTENT
+        )

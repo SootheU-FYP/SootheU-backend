@@ -54,3 +54,24 @@ class NotificationService:
             user=user,
             notification_type=Notification.NotificationType.IN_APP
         )
+
+    @staticmethod
+    def delete_notification(user, notification_id):
+        notification = Notification.objects.filter(
+            id=notification_id,
+            notification_type=Notification.NotificationType.IN_APP,
+        ).first()
+        
+        if notification.user != user:
+            raise PermissionDenied('You do not have permission to delete this notification.')
+        
+        if not notification:
+            raise NotFound("Notification not found")
+        notification.delete()
+
+    @staticmethod
+    def delete_all_user_notifications(user):
+        Notification.objects.filter(
+            user=user,
+            notification_type=Notification.NotificationType.IN_APP
+        ).delete()
