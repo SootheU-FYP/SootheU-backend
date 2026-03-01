@@ -40,4 +40,17 @@ class NotificationService:
             )
         return notification
 
-    
+    @staticmethod
+    def mark_all_as_read(user):
+        Notification.objects.filter(
+            user=user,
+            notification_type=Notification.NotificationType.IN_APP,
+            is_read=False
+        ).update(is_read=True)
+
+    @staticmethod
+    def get_user_in_app_notifications(user):
+        return Notification.objects.filter(
+            user=user,
+            notification_type=Notification.NotificationType.IN_APP
+        )
