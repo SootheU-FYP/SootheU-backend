@@ -21,4 +21,5 @@ urlpatterns = [
     path('django-admin/', admin.site.urls),
     path("api/user/", include("features.users.urls")),
     path("api/appointments/", include("features.appointments.urls")),
+    path("api/notifications/", include("features.notifications.urls")),
 ]

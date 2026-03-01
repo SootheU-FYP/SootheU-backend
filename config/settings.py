@@ -44,6 +44,7 @@ INSTALLED_APPS = [
      'rest_framework',
     # Local apps
      'features.users',
+     'features.notifications',
      'features.clients',
      'features.therapists',
      'features.slots',

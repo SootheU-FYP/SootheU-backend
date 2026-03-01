@@ -1,0 +1,43 @@
+from .models import Notification
+from .tasks import send_notification_email
+from django.db import transaction
+from rest_framework.exceptions import NotFound, PermissionDenied
+
+class NotificationService:
+
+    @staticmethod
+    def create_in_app_notification(user, title, message, metadata=None):
+        if not title or not message:
+            raise ValueError("Title and message are required")
+        return Notification.objects.create(
+            user=user,
+            title=title,
+            message=message,
+            notification_type=Notification.NotificationType.IN_APP,
+            status=Notification.NotificationStatus.SENT,
+            metadata=metadata,
+        )
+
+    @staticmethod
+    def create_email_notification(user, title, message, metadata=None):
+        if not title or not message:
+            raise ValueError("Title and message are required")
+        
+        # Use transaction to ensure notification is created before scheduling email task
+        with transaction.atomic():
+            notification = Notification.objects.create(
+                user=user,
+                title=title,
+                message=message,
+                notification_type=Notification.NotificationType.EMAIL,
+                status=Notification.NotificationStatus.PENDING,
+                metadata=metadata,
+            )
+
+            # Schedule email sending after transaction commits to ensure notification is saved to prevents orphan tasks if the transaction rolls back
+            transaction.on_commit(
+                lambda: send_notification_email.delay(notification.id) 
+            )
+        return notification
+
+    
