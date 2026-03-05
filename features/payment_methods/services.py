@@ -16,14 +16,15 @@ class PaymentMethodService:
 
     @staticmethod
     @transaction.atomic
-    def add_payment_method(*, client, stripe_payment_method_id: str, set_default: bool = False) -> PaymentMethod:
+    def add_payment_method(*, user, stripe_payment_method_id: str, set_default: bool = False) -> PaymentMethod:
 
-        if(client.user.role != User.Role.CLIENT):
+        if(user.role != User.Role.CLIENT):
             raise PermissionDenied("Only clients can add payment methods.")
 
         if not stripe_payment_method_id:
             raise ValidationError("Stripe Payment Method ID is required.")
         
+        client = user.client_profile
         # Ensure the customer exists in Stripe
         try:
             if not client.stripe_customer_id:
@@ -74,3 +75,10 @@ class PaymentMethodService:
             pm.save(update_fields=["is_default"])
 
         return pm
+    
+    @staticmethod
+    def list_payment_methods(*, user):
+        if(user.role != user.Role.CLIENT):
+            raise PermissionDenied("Only clients can view payment methods.")
+        client = user.client_profile
+        return PaymentMethod.objects.filter(client=client, is_active=True).order_by("-is_default", "-created_at")
