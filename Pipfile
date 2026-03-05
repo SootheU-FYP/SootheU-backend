@@ -12,6 +12,7 @@ djangorestframework-simplejwt = "*"
 redis = {extras = ["hiredis"], version = "*"}
 celery = "*"
 django-redis = "*"
+stripe = "*"
 
 [dev-packages]
 

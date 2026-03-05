@@ -50,6 +50,8 @@ INSTALLED_APPS = [
      'features.slots',
      'features.appointments',
      'features.intake_forms',
+     'features.payments',
+     'features.payment_methods',
      'features.mood_trackers',
      'features.coping_mechanisms',
 ]
@@ -174,3 +176,6 @@ CELERY_BROKER_URL = REDIS_URL
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_BACKEND = REDIS_URL
+
+STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY', default="sk_test_...")
+STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default="whsec_...")
