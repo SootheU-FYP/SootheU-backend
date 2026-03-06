@@ -20,4 +20,25 @@ from django.urls import path, include
 urlpatterns = [
     path('django-admin/', admin.site.urls),
     path("api/user/", include("features.users.urls")),
+    path("api/therapist/profile/", include("features.therapists.urls")),
+    path(
+        "api/therapist/dashboard/",
+        include("features.therapist_dashboard.urls"),
+    ),
+    path(
+        "api/therapist/calendar/",
+        include("features.therapist_calendar.urls"),
+    ),
+    path(
+        "api/therapist/patients/",
+        include("features.therapist_patients.urls"),
+    ),
+    path(
+        "api/therapist/reports/",
+        include("features.therapist_reports.urls"),
+    ),
+    path(
+        "api/therapist/messages/",
+        include("features.therapist_messages.urls"),
+    ),
 ]

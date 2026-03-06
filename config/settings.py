@@ -51,6 +51,11 @@ INSTALLED_APPS = [
      'features.intake_forms',
      'features.mood_trackers',
      'features.coping_mechanisms',
+     'features.therapist_dashboard',
+     'features.therapist_calendar',
+     'features.therapist_patients',
+     'features.therapist_reports',
+     'features.therapist_messages',
 ]
 
 MIDDLEWARE = [

@@ -5,7 +5,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import User
 from features.clients.models import Client
-from features.therapists.models import Therapist
+from features.therapists.models import TherapistProfile
 
 
 class UserService:
@@ -20,7 +20,7 @@ class UserService:
             Client.objects.create(user=user)
 
         if user.role == User.Role.THERAPIST:
-            Therapist.objects.create(user=user)
+            TherapistProfile.objects.create(user=user)
 
         return user
 

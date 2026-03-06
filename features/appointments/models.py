@@ -1,6 +1,6 @@
 from django.db import models
 from features.users.models import User
-from features.therapists.models import Therapist
+from features.therapists.models import TherapistProfile
 from features.slots.models import Slot
 
 # Create your models here.
@@ -14,7 +14,7 @@ class Appointment(models.Model):
     client = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='appointments', limit_choices_to={'role': User.Role.CLIENT}
     )
-    therapist = models.ForeignKey(Therapist, on_delete=models.CASCADE, related_name='appointments')
+    therapist = models.ForeignKey(TherapistProfile, on_delete=models.CASCADE, related_name='appointments')
     slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='appointments')
     scheduled_start = models.DateTimeField()
     scheduled_end = models.DateTimeField()

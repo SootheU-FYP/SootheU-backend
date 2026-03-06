@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Therapist
+from .models import TherapistProfile
 
 # Register your models here.
-admin.site.register(Therapist)
+admin.site.register(TherapistProfile)
