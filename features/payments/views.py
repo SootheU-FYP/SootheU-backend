@@ -1,43 +1,31 @@
-from .models import Payment
+import logging
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.response import Response
+from rest_framework import status
+
 from features.payments.services.stripe_services import StripeService
 from features.payments.services.webhook_services import WebhookService
+from features.payments.services.payment_services import PaymentService
 
-from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-from features.appointments.models import Appointment
-from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+logger = logging.getLogger(__name__)
+
 
 class CreatePaymentIntentView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, appointment_id):
 
-        client = request.user.client_profile
-        appointment = Appointment.objects.get(id=appointment_id)
-
-        amount = 50.00  # replace with appointment price
-
-        intent = StripeService.create_payment_intent(
-            client,
-            appointment,
-            amount
+        result = PaymentService.create_payment_intent(
+            user=request.user,
+            appointment_id=appointment_id,
+            amount=request.data.get("amount"),
+            payment_method_id=request.data.get("payment_method_id")
         )
 
-        # Save Payment record
-        Payment.objects.create(
-            appointment=appointment,
-            client=client,
-            stripe_payment_intent_id=intent.id,
-            amount=amount,
-            currency="usd",
-            status=Payment.Status.INITIATED
-        )
+        return Response(result, status=status.HTTP_201_CREATED)
 
-        return Response({
-            "client_secret": intent.client_secret
-        })
-    
+
 
 class StripeWebhookView(APIView):
     permission_classes = [AllowAny]
@@ -46,10 +34,19 @@ class StripeWebhookView(APIView):
 
     def post(self, request):
         payload = request.body
-        sig_header = request.META.get("HTTP_STRIPE_SIGNATURE")
+        sig_header = request.META.get("HTTP_STRIPE_SIGNATURE", "")
 
-        event = StripeService.construct_event(payload, sig_header)
+        try:
+            event = StripeService.construct_event(payload, sig_header)
+        except Exception as e:
+            logger.exception("Invalid Stripe webhook signature.")
+            return Response(status=status.HTTP_400_BAD_REQUEST)
 
-        WebhookService.handle_event(event)
+        try:
+            WebhookService.handle_event(event)
+        except Exception:
+            logger.exception("Error handling webhook")
+            # return 200 to prevent repeated floods? Stripe retries on non-2xx, but we log and let it retry.
+            return Response(status=status.HTTP_200_OK)
 
-        return Response(status=200)
+        return Response(status=status.HTTP_200_OK)

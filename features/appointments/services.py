@@ -62,8 +62,11 @@ class AppointmentService:
     @transaction.atomic
     def submit_appointment_intake(*, user, appointment_id, intake_data):
 
-        # Lock the appointment row for update to prevent race conditions
-        appointment = Appointment.objects.select_for_update().get(id=appointment_id)
+        try:
+            # Lock the appointment row for update to prevent race conditions
+            appointment = Appointment.objects.select_for_update().get(id=appointment_id)
+        except Appointment.DoesNotExist:
+            raise ValidationError("Appointment does not exist.")
 
         if user.role != User.Role.CLIENT or user != appointment.client.user:
             raise PermissionDenied("Only clients that own the appointment can submit intake forms.")

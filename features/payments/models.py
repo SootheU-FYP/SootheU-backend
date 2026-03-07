@@ -8,6 +8,7 @@ class Payment(models.Model):
     class Status(models.TextChoices):
         INITIATED = "INITIATED"
         SUCCEEDED = "SUCCEEDED"
+        PROCESSING = "PROCESSING"
         FAILED = "FAILED"
         REFUNDED = "REFUNDED"
 
