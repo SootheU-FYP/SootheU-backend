@@ -82,3 +82,45 @@ class PaymentMethodService:
             raise PermissionDenied("Only clients can view payment methods.")
         client = user.client_profile
         return PaymentMethod.objects.filter(client=client, is_active=True).order_by("-is_default", "-created_at")
+    
+
+    """
+        Soft-disable a payment method
+    """
+    @staticmethod
+    @transaction.atomic
+    def remove_payment_method(*, user, method_id):
+        if(user.role != User.Role.CLIENT):
+            raise PermissionDenied("Only clients can remove its own payment methods.")
+        
+        client = user.client_profile
+        try:
+            pm = PaymentMethod.objects.get(id=method_id, client=client)
+        except PaymentMethod.DoesNotExist:
+            raise ValidationError({"detail": "Payment method not found."})
+        
+        if pm.client != client:
+            raise PermissionDenied("You do not have permission to remove this payment method.")
+        
+        # If it is default, prevent deletion unless another default exists or mark another as default
+        if pm.is_default:
+            # Try to assign another default if available
+            other = PaymentMethod.objects.filter(client=client, is_active=True).exclude(id=pm.id).first()
+            if other:
+                other.is_default = True
+                other.save(update_fields=["is_default"])
+            else:
+                raise ValidationError({"detail": "Cannot remove the only default payment method."})
+
+        # Soft disable
+        pm.is_active = False
+        pm.is_default = False
+        pm.save(update_fields=["is_active", "is_default"])
+
+        # Optionally detach from Stripe in background
+        try:
+            StripeService.detach_payment_method(pm.stripe_payment_method_id)
+        except stripe.error.StripeError:
+            logger.exception("Failed to detach payment method from Stripe; continuing with local deactivation")
+
+        return pm

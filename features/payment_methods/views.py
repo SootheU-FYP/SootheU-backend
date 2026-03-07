@@ -32,3 +32,12 @@ class ListPaymentMethodsView(APIView):
         methods = PaymentMethodService.list_payment_methods(user=user)
         data = PaymentMethodSerializer(methods, many=True).data
         return Response(data)
+    
+
+class RemovePaymentMethodView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, method_id):
+        user = request.user
+        pm = PaymentMethodService.remove_payment_method(user=user, method_id=method_id)
+        return Response(PaymentMethodSerializer(pm).data, status=status.HTTP_200_OK)
