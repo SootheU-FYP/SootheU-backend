@@ -6,6 +6,7 @@ from features.appointments.models import Appointment
 from features.intake_forms.services import IntakeFormService
 from features.slots.models import Slot
 from features.users.models import User
+from .tasks import expire_unpaid_appointments
 
 RESERVATION_TIMEOUT_MINUTES = 15
 

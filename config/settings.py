@@ -177,5 +177,14 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_BACKEND = REDIS_URL
 
+from celery.schedules import crontab
+
+CELERY_BEAT_SCHEDULE = {
+    "expire-unpaid-appointments": {
+        "task": "features.appointments.tasks.expire_unpaid_appointments",
+        "schedule": crontab(minute="*/5"),
+    },
+}
+
 STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY', default="sk_test_...")
 STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default="whsec_...")

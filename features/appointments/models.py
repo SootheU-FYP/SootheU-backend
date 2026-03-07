@@ -24,5 +24,10 @@ class Appointment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["expires_at"]),
+            models.Index(fields=["status"]),
+        ]
     def __str__(self):
         return f"Appointment {self.id} - {self.client.user.email} with {self.therapist.user.email} at {self.scheduled_start}"
