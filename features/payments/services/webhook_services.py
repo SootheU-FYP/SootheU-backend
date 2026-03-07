@@ -7,7 +7,7 @@ from features.appointments.models import Appointment
 logger = logging.getLogger(__name__)
 
 
-class WebhookService:
+class StripeWebhookService:
     @staticmethod
     @transaction.atomic
     def handle_event(event):

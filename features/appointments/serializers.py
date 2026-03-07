@@ -2,6 +2,8 @@ from rest_framework import serializers
 from .models import Appointment
 from features.slots.serializers import SlotSerializer
 from features.intake_forms.serializers import IntakeFormSerializer
+from features.payments.models import Payment
+from features.payments.serializers import PaymentSerializer
 
 class ReserveAppointmentSerializer(serializers.Serializer):
     therapist_id = serializers.UUIDField()
@@ -11,10 +13,12 @@ class ReserveAppointmentSerializer(serializers.Serializer):
 class AppointmentSerializer(serializers.ModelSerializer):
     slot = SlotSerializer(read_only=True)
     intake_form = IntakeFormSerializer(read_only=True)  # OneToOneField, will be None if not submitted
+    latest_payment = serializers.SerializerMethodField()
 
     class Meta:
         model = Appointment
-        fields = "__all__"
+        #fields = "__all__"
+        exclude = ("created_at", "updated_at", "client") 
         read_only_fields = (
             "id",
             "client",
@@ -25,5 +29,11 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "status",
             "expires_at",
             "created_at",
-            "updated_at",
+            "latest_payment"
         )
+    def get_latest_payment(self, obj):
+        # returns the most recent payment record for this appointment, or None
+        payment = Payment.objects.filter(appointment=obj).order_by("-created_at").first()
+        if not payment:
+            return None
+        return PaymentSerializer(payment).data
