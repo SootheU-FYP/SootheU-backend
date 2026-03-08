@@ -13,6 +13,7 @@ redis = {extras = ["hiredis"], version = "*"}
 celery = "*"
 django-redis = "*"
 stripe = "*"
+sib-api-v3-sdk = "*"
 
 [dev-packages]
 

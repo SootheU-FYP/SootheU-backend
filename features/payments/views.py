@@ -38,6 +38,10 @@ class StripeWebhookView(APIView):
         payload = request.body
         sig_header = request.META.get("HTTP_STRIPE_SIGNATURE", "")
 
+        if not sig_header:
+            logger.error("Missing Stripe signature header.")
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+
         try:
             event = StripeService.construct_event(payload, sig_header)
 
@@ -45,12 +49,23 @@ class StripeWebhookView(APIView):
             logger.exception("Invalid Stripe webhook signature.")
             return Response(status=status.HTTP_400_BAD_REQUEST)
 
+        event_type = event.get("type")
+        event_id = event.get("id")
+
+        logger.info("Stripe webhook received. event_id=%s type=%s", event_id, event_type)
+
         try:
             StripeWebhookService.handle_event(event)
 
-        except Exception:
-            logger.exception("Error handling webhook")
-            return Response(status=status.HTTP_200_OK) # return 200 to prevent repeated floods? Stripe retries on non-2xx, but we log and let it retry.
+        except Exception as e:
+            logger.exception(
+                "Error processing Stripe webhook event_id=%s type=%s",
+                event_id,
+                event_type
+            )
+            return Response(status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        logger.info("Stripe webhook processed successfully. event_id=%s", event_id)
 
         return Response(status=status.HTTP_200_OK)
     

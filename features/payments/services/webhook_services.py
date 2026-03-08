@@ -1,71 +1,112 @@
 import logging
 from django.db import transaction
-from django.utils import timezone
 from features.payments.models import Payment
 from features.appointments.models import Appointment
+from features.appointments.services import AppointmentService
 
 logger = logging.getLogger(__name__)
 
 
 class StripeWebhookService:
+
     @staticmethod
     @transaction.atomic
     def handle_event(event):
         """
-        Idempotent handler for Stripe events.
-        Supports at minimum:
-          - payment_intent.succeeded
-          - payment_intent.payment_failed
+        Idempotent Stripe webhook handler.
         """
+
         event_type = event.get("type")
+        event_id = event.get("id")
         data = event.get("data", {}).get("object", {})
 
-        if event_type not in ("payment_intent.succeeded", "payment_intent.payment_failed"):
-            logger.info("Ignoring Stripe event type: %s", event_type)
+        logger.info("Processing Stripe event. id=%s type=%s", event_id, event_type)
+
+        # Only process relevant events
+        if event_type not in (
+            "payment_intent.succeeded",
+            "payment_intent.payment_failed",
+        ):
+            logger.info("Ignoring unsupported Stripe event type: %s", event_type)
             return
 
         intent_id = data.get("id")
+
         if not intent_id:
-            logger.error("Webhook missing payment_intent id: %s", data)
+            logger.error("Webhook missing payment_intent id. event=%s", event)
             return
 
-        payment = Payment.objects.select_for_update().filter(stripe_payment_intent_id=intent_id).first()
+        logger.info("Looking up payment with stripe_payment_intent_id=%s", intent_id)
+
+        payment = (
+            Payment.objects
+            .select_for_update()
+            .filter(stripe_payment_intent_id=intent_id)
+            .first()
+        )
+
         if not payment:
-            logger.warning("Received webhook for unknown payment intent %s", intent_id)
+            logger.warning(
+                "Webhook received for unknown payment_intent_id=%s",
+                intent_id
+            )
             return
 
-        # idempotency: if already succeeded and event is succeeded => do nothing
+        logger.info("Found payment record id=%s status=%s", payment.id, payment.status)
+
+        # SUCCESS EVENT
         if event_type == "payment_intent.succeeded":
+
             if payment.status == Payment.Status.SUCCEEDED:
-                logger.info("Payment %s already succeeded; ignoring duplicate succeeded webhook.", payment.id)
+                logger.info(
+                    "Payment %s already succeeded. Ignoring duplicate event.",
+                    payment.id
+                )
                 return
 
-            # extract a plausible charge id if present
             stripe_charge_id = None
             charges = data.get("charges", {}).get("data", [])
+
             if charges:
                 stripe_charge_id = charges[0].get("id")
 
             payment.status = Payment.Status.SUCCEEDED
             payment.stripe_charge_id = stripe_charge_id
+
             payment.save(update_fields=["status", "stripe_charge_id"])
 
-            # update appointment to SCHEDULED if not already
-            appointment = payment.appointment
-            if appointment.status != Appointment.AppointmentStatus.SCHEDULED:
-                appointment.status = Appointment.AppointmentStatus.SCHEDULED
-                appointment.save(update_fields=["status"])
+            logger.info("Payment %s marked as SUCCEEDED.", payment.id)
 
-            logger.info("Payment %s succeeded and appointment %s scheduled.", payment.id, appointment.id)
+            appointment = payment.appointment
+
+            if appointment.status != Appointment.AppointmentStatus.SCHEDULED:
+                logger.info(
+                    "Scheduling appointment %s after successful payment.",
+                    appointment.id
+                )
+                AppointmentService.handle_payment_success(payment)
+
+            logger.info(
+                "Payment %s succeeded and appointment %s scheduled.",
+                payment.id,
+                appointment.id,
+            )
+
             return
 
+        # FAILURE EVENT
         if event_type == "payment_intent.payment_failed":
-            # If already failed, ignore
+
             if payment.status == Payment.Status.FAILED:
-                logger.info("Payment %s already marked failed; ignoring duplicate failed webhook.", payment.id)
+                logger.info(
+                    "Payment %s already marked failed. Ignoring duplicate event.",
+                    payment.id
+                )
                 return
 
             payment.status = Payment.Status.FAILED
             payment.save(update_fields=["status"])
-            logger.info("Payment %s marked as failed.", payment.id)
+
+            logger.info("Payment %s marked as FAILED.", payment.id)
+
             return

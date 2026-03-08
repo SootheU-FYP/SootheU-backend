@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 
-from .services import NotificationService
+from .services.notification_services import NotificationService
 from .serializers import NotificationSerializer
 
 

@@ -6,7 +6,7 @@ from features.appointments.models import Appointment
 from features.intake_forms.services import IntakeFormService
 from features.slots.models import Slot
 from features.users.models import User
-from .tasks import expire_unpaid_appointments
+from features.notifications.services.notification_services import NotificationService
 
 RESERVATION_TIMEOUT_MINUTES = 15
 
@@ -99,3 +99,47 @@ class AppointmentService:
             raise PermissionDenied("Therapists can only view their own appointments.")
 
         return appointment
+    @staticmethod
+    def handle_payment_success(payment):
+
+        appointment = payment.appointment
+
+        appointment.status = Appointment.AppointmentStatus.SCHEDULED
+        appointment.save(update_fields=["status"])
+
+        # Client notification
+        title = "Payment Successful"
+
+        message = (
+            f"Your payment for appointment #{appointment.id} "
+            f"scheduled at {appointment.scheduled_start} was successful."
+        )
+
+        NotificationService.notify_user(
+            user=appointment.client.user,
+            title=title,
+            message=message,
+            metadata={
+                "appointment_id": appointment.id,
+                "payment_id": payment.id
+            },
+        )
+
+        # Therapist notification
+        therapist_title = "New Appointment Booked"
+
+        therapist_message = (
+            f"A new appointment has been booked by "
+            f"{appointment.client.user.name} "
+            f"for {appointment.scheduled_start}."
+        )
+
+        NotificationService.notify_user(
+            user=appointment.therapist.user,
+            title=therapist_title,
+            message=therapist_message,
+            metadata={
+                "appointment_id": appointment.id
+            },
+        )
+    

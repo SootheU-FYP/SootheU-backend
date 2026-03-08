@@ -1,9 +1,43 @@
-from .models import Notification
-from .tasks import send_notification_email
+from ..models import Notification
+from ..tasks import send_notification_email
 from django.db import transaction
-from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 class NotificationService:
+
+    @staticmethod
+    def notify_user(user, title, message, metadata=None, send_email=True, send_in_app=True):
+
+        if not title or not message:
+            raise ValidationError("Title and message are required")
+
+
+        if send_in_app:
+            Notification.objects.create(
+                user=user,
+                title=title,
+                message=message,
+                notification_type=Notification.NotificationType.IN_APP,
+                status=Notification.NotificationStatus.SENT,
+                metadata=metadata,
+            )
+
+        if send_email:
+            with transaction.atomic():
+
+                notification = Notification.objects.create(
+                    user=user,
+                    title=title,
+                    message=message,
+                    notification_type=Notification.NotificationType.EMAIL,
+                    status=Notification.NotificationStatus.PENDING,
+                    metadata=metadata,
+                )
+
+                transaction.on_commit(
+                    lambda: send_notification_email.delay(notification.id)
+                )
+
 
     @staticmethod
     def create_in_app_notification(user, title, message, metadata=None):

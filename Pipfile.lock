@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "3f8d1e6c564eefe5813dbd72a87c93e6d04a5783ebfdf21ec55105c17f061754"
+            "sha256": "55f8b94e6b1003cdba9426c0a2387f0bee8d17d78685c95a90fe36d9acfac279"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -510,6 +510,13 @@
             ],
             "markers": "python_version >= '3.9'",
             "version": "==2.32.5"
+        },
+        "sib-api-v3-sdk": {
+            "hashes": [
+                "sha256:8975108c4a66ca2280532017190150f98ac826eacdda6c2f859ff104d2828266"
+            ],
+            "index": "pypi",
+            "version": "==7.6.0"
         },
         "six": {
             "hashes": [
