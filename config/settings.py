@@ -50,8 +50,9 @@ INSTALLED_APPS = [
      'features.slots',
      'features.appointments',
      'features.intake_forms',
-     'features.payments',
      'features.payment_methods',
+     'features.payments',
+     'features.appointment_sessions'
      'features.mood_trackers',
      'features.coping_mechanisms',
 ]
