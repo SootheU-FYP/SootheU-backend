@@ -1,18 +1,25 @@
 from django.utils import timezone
 from datetime import timedelta
 from django.db import transaction
-from rest_framework.exceptions import PermissionDenied, ValidationError
-from features.appointments.models import Appointment
+from rest_framework.exceptions import PermissionDenied, ValidationError, NotFound
+from features.appointments.models import Appointment, ChangeRequest
 from features.intake_forms.services import IntakeFormService
 from features.slots.models import Slot
 from features.users.models import User
 from features.notifications.services.notification_services import NotificationService
+from features.payments.models import Payment
+from features.payments.services.stripe_services import StripeService
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 RESERVATION_TIMEOUT_MINUTES = 15
 
 
 class AppointmentService:
 
+    ''' Appointment Booking Flow '''
     @staticmethod
     @transaction.atomic
     def reserve_appointment_slot(*, user, client, therapist_id, slot_id):
@@ -90,16 +97,6 @@ class AppointmentService:
     
 
     @staticmethod
-    def get_appointment_details(*, user, appointment_id):
-        appointment = Appointment.objects.get(id=appointment_id)
-
-        if user.role == User.Role.CLIENT and user != appointment.client.user:
-            raise PermissionDenied("Clients can only view their own appointments.")
-        elif user.role == User.Role.THERAPIST and user != appointment.therapist.user:
-            raise PermissionDenied("Therapists can only view their own appointments.")
-
-        return appointment
-    @staticmethod
     def handle_payment_success(payment):
 
         appointment = payment.appointment
@@ -143,3 +140,30 @@ class AppointmentService:
             },
         )
     
+    ''' Appointment Details '''
+    @staticmethod
+    def get_appointment_details(*, user, appointment_id):
+        appointment = Appointment.objects.get(id=appointment_id)
+
+        if user.role == User.Role.CLIENT and user != appointment.client.user:
+            raise PermissionDenied("Clients can only view their own appointments.")
+        elif user.role == User.Role.THERAPIST and user != appointment.therapist.user:
+            raise PermissionDenied("Therapists can only view their own appointments.")
+
+        return appointment
+    
+    ''' Appointments List by status '''
+    @staticmethod
+    @transaction.atomic
+    def list_appointments_by_status(user, status):
+        # Clients can only see their own; therapists can see their own appointments
+        appointments_query_set = Appointment.objects.select_related("therapist__user", "client__user")
+        if user.role == user.Role.CLIENT:
+            appointments_query_set = appointments_query_set.filter(client__user=user)
+        elif user.role == user.Role.THERAPIST:
+            appointments_query_set = appointments_query_set.filter(therapist__user=user)
+
+        if status:
+            appointments_query_set = appointments_query_set.filter(status=status)
+        return appointments_query_set.order_by("scheduled_start")
+ 

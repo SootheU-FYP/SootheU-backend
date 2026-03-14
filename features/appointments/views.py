@@ -7,9 +7,13 @@ from .services import AppointmentService
 from .serializers import (
     ReserveAppointmentSerializer,
     AppointmentSerializer,
+    AppointmentListSerializer,
+    RescheduleProposeSerializer,
+    RescheduleConfirmSerializer,
+    CancelAppointmentSerializer,
 )
 
-
+''' Appointment Booking Views'''
 class ReserveAppointmentView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -47,7 +51,7 @@ class SubmitIntakeView(APIView):
             status=status.HTTP_200_OK,
         )
 
-
+''' Appointment Detail View '''
 class AppointmentDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -61,3 +65,14 @@ class AppointmentDetailView(APIView):
         return Response(
             response_serializer.data
         )
+    
+
+''' Appointment list by status View '''
+class AppointmentListByStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        status_q = request.query_params.get("status")
+        appointments = AppointmentService.list_appointments_by_status(user=request.user, status=status_q)
+        serializer = AppointmentListSerializer(appointments, many=True)
+        return Response(serializer.data)

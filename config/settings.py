@@ -52,7 +52,7 @@ INSTALLED_APPS = [
      'features.intake_forms',
      'features.payment_methods',
      'features.payments',
-     'features.appointment_sessions'
+     'features.appointment_sessions',
      'features.mood_trackers',
      'features.coping_mechanisms',
 ]

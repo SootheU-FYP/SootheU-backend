@@ -37,3 +37,28 @@ class AppointmentSerializer(serializers.ModelSerializer):
         if not payment:
             return None
         return PaymentSerializer(payment).data
+    
+
+
+class AppointmentListSerializer(serializers.ModelSerializer):
+    therapist_name = serializers.SerializerMethodField()
+    scheduled_date = serializers.SerializerMethodField()
+    start_time = serializers.SerializerMethodField()
+    end_time = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Appointment
+        fields = ["id", "therapist_name", "scheduled_date", "start_time", "end_time"]
+
+    def get_therapist_name(self, obj):
+        return getattr(obj.therapist.user, "name", obj.therapist.user.email)
+
+    def get_scheduled_date(self, obj):
+        return obj.scheduled_start.date().isoformat()
+
+    def get_start_time(self, obj):
+        return obj.scheduled_start.time().isoformat()
+
+    def get_end_time(self, obj):
+        return obj.scheduled_end.time().isoformat()
+
