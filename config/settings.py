@@ -45,17 +45,19 @@ INSTALLED_APPS = [
     # Local apps
      'features.users',
      'features.clients',
-     'features.therapists',
      'features.slots',
      'features.appointments',
      'features.intake_forms',
      'features.mood_trackers',
      'features.coping_mechanisms',
-     'features.therapist_dashboard',
+        # Therapist apps
+     'features.therapists',
      'features.therapist_calendar',
+     'features.therapist_dashboard',
      'features.therapist_patients',
      'features.therapist_reports',
      'features.therapist_messages',
+
 ]
 
 MIDDLEWARE = [

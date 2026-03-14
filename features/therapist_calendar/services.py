@@ -14,6 +14,16 @@ from features.therapists.models import TherapistProfile
 class TherapistCalendarService:
     @staticmethod
     def monthly_aggregation(*, therapist: TherapistProfile, year: int, month: int):
+        """
+            monthly_aggregation -> appointment counts per day for a month
+                Returns how many appointments a therapist has on each day of a given month.
+                    therapist: TherapistProfile
+                    year: int
+                    month: int
+                By Validating month, Creating date range covering the whole month
+                fetches all appointments for that therapist within the month
+                Count per day and Format output
+        """
         if month < 1 or month > 12:
             raise ValidationError("month must be 1-12")
 
@@ -38,6 +48,13 @@ class TherapistCalendarService:
 
     @staticmethod
     def appointments_for_date(*, therapist: TherapistProfile, date_obj):
+        """
+            appointments_for_date() -> Returns detailed appointments for a specific day
+                captures the whole day
+                Gets all appointments that day
+                prevents N+1 queries by fetching related objects in one query
+                calculate end time
+        """
         start = timezone.make_aware(
             datetime(date_obj.year, date_obj.month, date_obj.day, 0, 0, 0)
         )

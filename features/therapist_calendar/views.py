@@ -19,6 +19,10 @@ except Exception:  # pragma: no cover
 
 
 class CalendarMonthlyView(APIView):
+    """
+        CalendarMonthlyView -> This endpoint returns appointment counts per day for a month
+
+    """
     permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
 
     @extend_schema(responses={"200": {"type": "array"}})
@@ -37,6 +41,11 @@ class CalendarMonthlyView(APIView):
 
 
 class CalendarDateView(APIView):
+    """
+        CalendarDateView -> This endpoint returns all appointments for a specific date.
+        GET /api/calendar/date/2026-03-05
+        date_str = "2026-03-05"
+    """
     permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
 
     @extend_schema(responses={"200": {"type": "array"}})
