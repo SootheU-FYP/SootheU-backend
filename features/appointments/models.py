@@ -2,6 +2,7 @@ from django.db import models
 from features.clients.models import Client
 from features.therapists.models import Therapist
 from features.slots.models import Slot
+from django.conf import settings
 
 # Create your models here.
 class Appointment(models.Model):
@@ -11,6 +12,7 @@ class Appointment(models.Model):
         PAYMENT_PENDING = "PAYMENT_PENDING", "Payment Pending"
         SCHEDULED = "SCHEDULED", "Scheduled"
         COMPLETED = "COMPLETED", "Completed"
+        RESCHEDULED = "RESCHEDULED", "Rescheduled"
         CANCELLED = "CANCELLED", "Cancelled"
         EXPIRED = "EXPIRED", "Expired"
     
@@ -31,3 +33,41 @@ class Appointment(models.Model):
         ]
     def __str__(self):
         return f"Appointment {self.id} - {self.client.user.email} with {self.therapist.user.email} at {self.scheduled_start}"
+    
+
+class ChangeMode(models.TextChoices):
+    RESCHEDULE = "RESCHEDULE", "Reschedule"
+    CANCEL = "CANCEL", "Cancel"
+
+class InitiatorType(models.TextChoices):
+    CLIENT = "CLIENT", "Client"
+    THERAPIST = "THERAPIST", "Therapist"
+
+class ChangeRequest(models.Model):
+    
+    appointment = models.ForeignKey(Appointment, on_delete=models.CASCADE, related_name="change_requests")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="change_requests"
+    )
+    initiator_type = models.CharField(
+        max_length=20,
+        choices=InitiatorType.choices,
+        default=InitiatorType.CLIENT
+    )
+    mode = models.CharField(
+        max_length=20,
+        choices=ChangeMode.choices,
+    )
+    reason = models.CharField(max_length=255, blank=True, null=True)
+    details = models.TextField(blank=True, null=True)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    processed_at = models.DateTimeField(blank=True, null=True)
+    proposed_slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='change_requests')
+
+    status = models.CharField(
+        max_length=20,
+        choices=[("PENDING", "Pending"), ("APPROVED", "Approved"), ("REJECTED", "Rejected")],
+        default="PENDING"
+    )
