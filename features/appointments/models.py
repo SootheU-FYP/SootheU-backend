@@ -64,7 +64,7 @@ class ChangeRequest(models.Model):
     details = models.TextField(blank=True, null=True)
     submitted_at = models.DateTimeField(auto_now_add=True)
     processed_at = models.DateTimeField(blank=True, null=True)
-    proposed_slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='change_requests')
+    proposed_slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='change_requests', null=True, blank=True)
 
     status = models.CharField(
         max_length=20,

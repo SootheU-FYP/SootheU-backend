@@ -136,3 +136,37 @@ class PaymentService:
             "client_secret": intent.client_secret,
             "payment_id": payment.id
         }
+    
+    @staticmethod
+    @transaction.atomic
+    def refund_payment_for_appointment(appointment):
+
+        # Finds successful payment
+        payment = Payment.objects.filter(
+            appointment=appointment,
+            status=Payment.Status.SUCCEEDED
+        ).first()
+
+        if not payment:
+            return None
+
+        try:
+            # Calls Stripe refund
+            refund = StripeService.refund_payment_intent(
+                payment.stripe_payment_intent_id
+            )
+
+            # Updates payment status
+            payment.status = Payment.Status.REFUNDED
+            payment.save(update_fields=["status"])
+
+            # Returns refund result
+            return refund
+
+        except Exception as e:
+            logger.exception(
+                "Refund failed for payment %s: %s",
+                getattr(payment, "id", None),
+                e
+            )
+            raise ValidationError("Refund failed: " + str(e))

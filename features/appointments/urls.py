@@ -6,6 +6,7 @@ from .views import (
     AppointmentListByStatusView,
     RescheduleProposeView,
     RescheduleConfirmView,
+    CancelAppointmentView,
 )
 
 urlpatterns = [
@@ -15,5 +16,5 @@ urlpatterns = [
     path("", AppointmentListByStatusView.as_view(), name="appointments-list"),
     path("<int:appointment_id>/reschedule/propose/", RescheduleProposeView.as_view(), name="appointments-reschedule-propose"),
     path("<int:appointment_id>/reschedule/confirm/", RescheduleConfirmView.as_view(), name="appointments-reschedule-confirm"),
-    
+    path("<int:appointment_id>/cancel/", CancelAppointmentView.as_view(), name="appointments-cancel"),
 ]

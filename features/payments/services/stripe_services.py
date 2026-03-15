@@ -75,3 +75,27 @@ class StripeService:
     @staticmethod
     def retrieve_payment_intent(payment_intent_id):
         return stripe.PaymentIntent.retrieve(payment_intent_id)
+    
+    @staticmethod
+    def refund_payment_intent(payment_intent_id, amount=None):
+        """
+        Refund a Stripe payment intent.
+        If amount is None → full refund.
+        If amount is provided → partial refund.
+        """
+        try:
+            refund_data = {
+                "payment_intent": payment_intent_id
+            }
+
+            # Optional partial refund
+            if amount:
+                refund_data["amount"] = int(amount * 100)
+
+            refund = stripe.Refund.create(**refund_data)
+
+            return refund
+
+        except stripe.error.StripeError as e:
+            logger.exception("Stripe refund error: %s", str(e))
+            raise

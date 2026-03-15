@@ -70,3 +70,7 @@ class RescheduleConfirmSerializer(serializers.Serializer):
     change_request_id = serializers.UUIDField()
     reason = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     details = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+
+class CancelAppointmentSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    details = serializers.CharField(required=False, allow_null=True, allow_blank=True)

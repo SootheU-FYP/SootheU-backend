@@ -112,3 +112,21 @@ class RescheduleConfirmView(APIView):
         )
         # return appointment summary
         return Response({"appointment_id": appointment.id, "scheduled_start": appointment.scheduled_start}, status=status.HTTP_200_OK)
+
+''' Appointment Canceling Views '''
+class CancelAppointmentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, appointment_id):
+        serializer = CancelAppointmentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        payload = serializer.validated_data
+
+        result = AppointmentService.cancel_appointment(
+            user=request.user,
+            appointment_id=appointment_id,
+            reason=payload.get("reason"),
+            details=payload.get("details"),
+            initiator_type=request.user.role
+        )
+        return Response(result, status=status.HTTP_200_OK)

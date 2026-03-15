@@ -8,7 +8,7 @@ from features.slots.models import Slot
 from features.users.models import User
 from features.notifications.services.notification_services import NotificationService
 from features.payments.models import Payment
-from features.payments.services.stripe_services import StripeService
+from features.payments.services.payment_services import PaymentService
 import logging
 
 logger = logging.getLogger(__name__)
@@ -284,3 +284,59 @@ class AppointmentService:
 
         return appointment
     
+
+    ''' Appointment Cancelling Flow '''
+    @staticmethod
+    @transaction.atomic
+    def cancel_appointment(*, user, appointment_id, reason=None, details=None, initiator_type="CLIENT"):
+        try:
+            appointment = Appointment.objects.select_for_update().get(id=appointment_id)
+        except Appointment.DoesNotExist:
+            raise NotFound("Appointment not found.")
+        
+        if appointment.status not in [Appointment.AppointmentStatus.SCHEDULED, Appointment.AppointmentStatus.RESCHEDULED]:
+            raise ValidationError("Only scheduled appointments can be cancelled.")
+        
+        # permission: only owners or therapist can cancel
+        if user.role == user.Role.CLIENT and appointment.client.user != user:
+            raise PermissionDenied("Clients can only cancel their own appointment.")
+        if user.role == user.Role.THERAPIST and appointment.therapist.user != user:
+            raise PermissionDenied("Therapists can only cancel their own appointments.")
+
+        # Create change request record
+        appointment_change_request = ChangeRequest.objects.create(
+            appointment=appointment,
+            user=user,
+            initiator_type=initiator_type,
+            mode="CANCEL",
+            reason=reason,
+            details=details,
+            submitted_at=timezone.now(),
+            status="PENDING"
+        )
+
+        # refund payment
+        refund_result = PaymentService.refund_payment_for_appointment(appointment)
+
+        # mark appointment canceled and free slot
+        appointment.status = Appointment.AppointmentStatus.CANCELLED
+        appointment.save(update_fields=["status"])
+
+        slot = appointment.slot
+        if slot:
+            slot.is_booked = False
+            slot.save(update_fields=["is_booked"])
+
+        # finalize change request
+        appointment_change_request.status = "APPROVED"
+        appointment_change_request.processed_at = timezone.now()
+        appointment_change_request.save(update_fields=["status", "processed_at"])
+
+        # notifications
+        title = "Appointment Cancelled"
+        message = f"Appointment #{appointment.id} scheduled at {appointment.scheduled_start} has been cancelled."
+
+        NotificationService.notify_user(user=appointment.client.user, title=title, message=message, metadata={"appointment_id": appointment.id})
+        NotificationService.notify_user(user=appointment.therapist.user, title="Appointment Cancelled", message=f"{appointment.client.user.name} cancelled the appointment {appointment.id}.", metadata={"appointment_id": appointment.id})
+
+        return {"appointment_id": appointment.id, "refund": bool(refund_result)}
