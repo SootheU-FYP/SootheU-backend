@@ -62,3 +62,11 @@ class AppointmentListSerializer(serializers.ModelSerializer):
     def get_end_time(self, obj):
         return obj.scheduled_end.time().isoformat()
 
+
+class RescheduleProposeSerializer(serializers.Serializer):
+    new_slot_id = serializers.UUIDField()
+
+class RescheduleConfirmSerializer(serializers.Serializer):
+    change_request_id = serializers.UUIDField()
+    reason = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    details = serializers.CharField(required=False, allow_null=True, allow_blank=True)

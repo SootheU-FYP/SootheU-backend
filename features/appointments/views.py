@@ -76,3 +76,39 @@ class AppointmentListByStatusView(APIView):
         appointments = AppointmentService.list_appointments_by_status(user=request.user, status=status_q)
         serializer = AppointmentListSerializer(appointments, many=True)
         return Response(serializer.data)
+
+''' Appointment Rescheduling Views'''
+class RescheduleProposeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, appointment_id):
+        serializer = RescheduleProposeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        payload = serializer.validated_data
+        initiator_type=request.user.role
+        result = AppointmentService.propose_reschedule(
+            user=request.user,
+            appointment_id=appointment_id,
+            new_slot_id=payload["new_slot_id"],
+            initiator_type=initiator_type
+        )
+        return Response(result, status=status.HTTP_201_CREATED)
+
+
+class RescheduleConfirmView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, appointment_id):
+        serializer = RescheduleConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        payload = serializer.validated_data
+
+        appointment = AppointmentService.confirm_reschedule(
+            user=request.user,
+            appointment_id=appointment_id,
+            change_request_id=payload["change_request_id"],
+            reason=payload.get("reason"),
+            details=payload.get("details")
+        )
+        # return appointment summary
+        return Response({"appointment_id": appointment.id, "scheduled_start": appointment.scheduled_start}, status=status.HTTP_200_OK)

@@ -166,4 +166,121 @@ class AppointmentService:
         if status:
             appointments_query_set = appointments_query_set.filter(status=status)
         return appointments_query_set.order_by("scheduled_start")
- 
+    
+    ''' Appointment Rescheduling Flow '''
+    @staticmethod
+    @transaction.atomic
+    def propose_reschedule(*, user, appointment_id, new_slot_id, initiator_type):
+        # Validate appointment
+        try:
+            appointment = Appointment.objects.select_for_update().get(id=appointment_id)
+        except Appointment.DoesNotExist:
+            raise NotFound("Appointment not found.")
+        
+        if appointment.status != Appointment.AppointmentStatus.SCHEDULED:
+            raise ValidationError("Only scheduled appointments can be rescheduled.")
+        # Permission Checks
+        if user.role == user.Role.CLIENT and appointment.client.user != user:
+            raise PermissionDenied("Clients can only propose reschedules for their own appointments.")
+        if user.role == user.Role.THERAPIST and appointment.therapist.user != user:
+            raise PermissionDenied("Therapists can only propose reschedules for their own appointments.")
+
+        # Validate slot exists and belongs to same therapist
+        try:
+            slot = Slot.objects.select_for_update().get(id=new_slot_id)
+        except Slot.DoesNotExist:
+            raise NotFound("Slot does not exist.")
+
+        if slot.therapist != appointment.therapist:
+            raise ValidationError("Selected slot does not belong to the appointment's therapist.")
+
+        if slot.is_booked:
+            raise ValidationError("Selected slot is already booked.")
+
+        # Tentatively reserve the slot for this change request
+        slot.is_booked = True
+        slot.save(update_fields=["is_booked"])
+
+        change_request = ChangeRequest.objects.create(
+            appointment=appointment,
+            user=user,
+            initiator_type=initiator_type,
+            mode="RESCHEDULE",
+            proposed_slot=slot,
+            submitted_at=timezone.now(),
+            status="PENDING"
+        )
+
+        return {"change_request_id": getattr(change_request, "change_request_id", change_request.id), "proposed_slot_id": str(slot.id)}
+
+    @staticmethod
+    @transaction.atomic
+    def confirm_reschedule(*, user, appointment_id, change_request_id, reason=None, details=None):
+        # Lock appointment & find change request
+        try:
+            appointment = Appointment.objects.select_for_update().get(id=appointment_id)
+        except Appointment.DoesNotExist:
+            raise NotFound("Appointment not found.")
+        
+        if appointment.status != Appointment.AppointmentStatus.SCHEDULED:
+            raise ValidationError("Only scheduled appointments can be rescheduled.")    
+        
+        try:
+            appointment_change_request = ChangeRequest.objects.select_for_update().get(id=change_request_id)
+        except ChangeRequest.DoesNotExist:
+            raise NotFound("Change request not found.")
+
+        # permission: only participants can confirm
+        if user not in (appointment.client.user, appointment.therapist.user):
+            raise PermissionDenied("You cannot confirm this reschedule.")
+
+        if appointment_change_request.mode != "RESCHEDULE":
+            raise ValidationError("Change request is not a reschedule.")
+
+        if appointment_change_request.status != "PENDING":
+            raise ValidationError("Change request is not pending.")
+        
+
+        if not appointment_change_request.proposed_slot:
+            raise ValidationError("Proposed slot not found in change request.")
+
+        # load new slot
+        try:
+            new_slot = Slot.objects.select_for_update().get(id=appointment_change_request.proposed_slot.id)
+        except Slot.DoesNotExist:
+            raise ValidationError("Proposed slot no longer exists.")
+
+        # perform reschedule: free old slot, assign new slot, update times
+        old_slot = appointment.slot
+        appointment.slot = new_slot
+        appointment.scheduled_start = new_slot.start_time
+        appointment.scheduled_end = new_slot.start_time + timezone.timedelta(minutes=new_slot.duration)
+        appointment.status = Appointment.AppointmentStatus.RESCHEDULED
+        appointment.save(update_fields=["slot", "scheduled_start", "scheduled_end", "status"])
+
+        # free old slot
+        if old_slot:
+            old_slot.is_booked = False
+            old_slot.save(update_fields=["is_booked"])
+
+        # mark change request processed
+        appointment_change_request.status = "APPROVED"
+        appointment_change_request.processed_at = timezone.now()
+        appointment_change_request.reason = reason
+        if details:
+            appointment_change_request.details = details
+        appointment_change_request.save(update_fields=["status", "processed_at", "reason", "details"])
+
+        # notify both parties
+        title_client = "Appointment Rescheduled"
+        message_client = f"Your appointment #{appointment.id} has been rescheduled to {appointment.scheduled_start}."
+
+        NotificationService.notify_user(user=appointment.client.user, title=title_client, message=message_client, metadata={"appointment_id": appointment.id})
+
+        title_therapist = "Appointment Rescheduled"
+        message_therapist = f"Appointment #{appointment.id} with {appointment.client.user.name} has been rescheduled to {appointment.scheduled_start}."
+
+        NotificationService.notify_user(user=appointment.therapist.user, title=title_therapist, message=message_therapist, metadata={"appointment_id": appointment.id})
+
+        return appointment
+    
