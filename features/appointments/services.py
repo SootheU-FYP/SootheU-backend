@@ -9,6 +9,7 @@ from features.users.models import User
 from features.notifications.services.notification_services import NotificationService
 from features.payments.models import Payment
 from features.payments.services.payment_services import PaymentService
+from features.appointment_sessions.services.session_services import SessionServices
 import logging
 
 logger = logging.getLogger(__name__)
@@ -94,13 +95,13 @@ class AppointmentService:
             appointment.save(update_fields=["status"])
 
         return appointment
-    
 
     @staticmethod
     def handle_payment_success(payment):
 
         appointment = payment.appointment
 
+        SessionServices.create_session_for_appointment(appointment)
         appointment.status = Appointment.AppointmentStatus.SCHEDULED
         appointment.save(update_fields=["status"])
 

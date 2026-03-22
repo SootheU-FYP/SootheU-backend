@@ -192,3 +192,7 @@ STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default="whsec_...")
 
 BREVO_API_KEY = env('BREVO_API_KEY')
 DEFAULT_FROM_EMAIL = env('EMAIL_HOST_USER')
+
+GOOGLE_SERVICE_ACCOUNT_FILE = os.path.join(
+    BASE_DIR, "credentials", "google-service.json"
+)
