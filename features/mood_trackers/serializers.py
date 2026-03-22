@@ -36,3 +36,27 @@ class EmotionRecordSerializer(serializers.ModelSerializer):
         if value not in valid_values:
             raise serializers.ValidationError("Invalid source.")
         return value
+
+
+class MoodCountItemSerializer(serializers.Serializer):
+    key = serializers.CharField()
+    label = serializers.CharField()
+    count = serializers.IntegerField()
+
+
+class MoodCountResponseSerializer(serializers.Serializer):
+    period = serializers.CharField()
+    group_by = serializers.CharField()
+    total = serializers.IntegerField()
+    items = MoodCountItemSerializer(many=True)
+
+
+class MoodChartPointSerializer(serializers.Serializer):
+    label = serializers.CharField()
+    score = serializers.FloatField()
+    count = serializers.IntegerField()
+
+
+class MoodChartResponseSerializer(serializers.Serializer):
+    period = serializers.CharField()
+    points = MoodChartPointSerializer(many=True)

@@ -106,3 +106,101 @@ class EmotionService:
             source=source,
             note=note,
         )
+
+    @staticmethod
+    def get_mood_counts(*, client, period: str, group_by: str = "bucket"):
+        start, end, _ = EmotionService._get_window(period)
+
+        if group_by not in {"bucket", "emotion"}:
+            raise ValidationError({"group_by": "group_by must be bucket or emotion."})
+
+        field = "mood_bucket" if group_by == "bucket" else "emotion"
+
+        qs = EmotionRecord.objects.filter(
+            client=client,
+            detected_at__gte=start,
+            detected_at__lte=end,
+        )
+
+        rows = (
+            qs.values(field)
+            .annotate(count=Count("id"))
+            .order_by()
+        )
+
+        items = []
+        for row in rows:
+            key = row[field]
+            label = MOOD_BUCKET_LABELS.get(key, EMOTION_LABELS.get(key, key))
+            items.append({
+                "key": key,
+                "label": label,
+                "count": row["count"],
+            })
+
+        return {
+            "period": period,
+            "group_by": group_by,
+            "total": qs.count(),
+            "items": items,
+        }
+
+    @staticmethod
+    def get_mood_chart(*, client, period: str):
+        start, end, trunc_func = EmotionService._get_window(period)
+
+        bucket_score_case = Case(
+            When(mood_bucket=EmotionRecord.MoodBucket.GREAT, then=Value(5)),
+            When(mood_bucket=EmotionRecord.MoodBucket.GOOD, then=Value(4)),
+            When(mood_bucket=EmotionRecord.MoodBucket.OKAY, then=Value(3)),
+            When(mood_bucket=EmotionRecord.MoodBucket.NOT_GOOD, then=Value(2)),
+            When(mood_bucket=EmotionRecord.MoodBucket.BAD, then=Value(1)),
+            output_field=IntegerField(),
+        )
+
+        weighted_score_expr = ExpressionWrapper(
+            bucket_score_case * F("intensity"),
+            output_field=FloatField(),
+        )
+
+        qs = (
+            EmotionRecord.objects.filter(
+                client=client,
+                detected_at__gte=start,
+                detected_at__lte=end,
+            )
+            .annotate(period_start=trunc_func("detected_at"))
+            .annotate(bucket_score=bucket_score_case)
+            .annotate(weighted_score=weighted_score_expr)
+            .values("period_start")
+            .annotate(
+                count=Count("id"),
+                total_weighted_score=Sum("weighted_score"),
+                total_intensity=Sum("intensity"),
+            )
+            .order_by("period_start")
+        )
+
+        points = []
+        for row in qs:
+            total_intensity = row["total_intensity"] or 1
+            avg_score = float(row["total_weighted_score"] or 0) / float(total_intensity)
+
+            period_start = row["period_start"]
+            if period == "weekly":
+                label = period_start.strftime("%a")
+            elif period == "monthly":
+                label = period_start.strftime("%d %b")
+            else:
+                label = period_start.strftime("%b %Y")
+
+            points.append({
+                "label": label,
+                "score": round(avg_score, 2),
+                "count": row["count"],
+            })
+
+        return {
+            "period": period,
+            "points": points,
+        }

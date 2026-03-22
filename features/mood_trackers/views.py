@@ -4,7 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from .serializers import (
     EmotionRecordSerializer,
-  
+    MoodCountResponseSerializer,
+    MoodChartResponseSerializer,
 )
 from .services import EmotionService
 
@@ -25,3 +26,39 @@ class CreateEmotionRecordView(APIView):
         response_serializer = EmotionRecordSerializer(record)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
+
+class MoodCountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        period = request.query_params.get("period", "weekly")
+        group_by = request.query_params.get("group_by", "bucket")
+
+        data = EmotionService.get_mood_counts(
+            client=request.user.client_profile,
+            period=period,
+            group_by=group_by,
+        )
+        serializer = MoodCountResponseSerializer(data=data)
+        serializer.is_valid(raise_exception=True)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class MoodChartView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        
+        period = request.query_params.get("period", "weekly")
+
+        data = EmotionService.get_mood_chart(
+            client=request.user.client_profile,
+            period=period,
+        )
+
+        serializer = MoodChartResponseSerializer(data=data)
+        serializer.is_valid(raise_exception=True)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
