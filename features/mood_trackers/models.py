@@ -31,11 +31,29 @@ class EmotionRecord(models.Model):
         Joy = 'Joy', 'joy'
         Fear = 'Fear', 'fear'
         Neutral = 'Neutral', 'neutral'
+
+    class MoodBucket(models.TextChoices):
+        GREAT = "great", "Great"
+        GOOD = "good", "Good"
+        OKAY = "okay", "Okay"
+        NOT_GOOD = "not_good", "Not Good"
+        BAD = "bad", "Bad"
+
+    class Source(models.TextChoices):
+        MANUAL = "manual", "Manual"
+        AI = "ai", "AI"
+    
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="emotion_records")
     emotion = models.CharField(max_length=50, choices=EmotionType.choices)
+    # map 28 emotions to 5 Mood buckets
+    mood_bucket = models.CharField(max_length=20, choices=MoodBucket.choices)
+    intensity = models.IntegerField(default=1)  # scale 1–5
+
+    source = models.CharField(max_length=10, choices=Source.choices)
+
+    note = models.TextField(blank=True, null=True)
+
     detected_at = models.DateTimeField(auto_now_add=True)
-    # optional metadata such as source ('client' or 'chatbot'), confidence, message_id, model_version, etc.
-    metadata = models.JSONField(null=True, blank=True, default=dict)
 
     class Meta:
         indexes = [
