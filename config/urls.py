@@ -25,4 +25,5 @@ urlpatterns = [
     path("api/payments/", include("features.payments.urls")),
     path("api/payment-methods/", include("features.payment_methods.urls")),
     path("api/coping-mechanisms/", include("features.coping_mechanisms.urls")),
+    path("api/mood-trackers/", include("features.mood_trackers.urls")),
 ]

@@ -46,10 +46,10 @@ class EmotionRecord(models.Model):
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="emotion_records")
     emotion = models.CharField(max_length=50, choices=EmotionType.choices)
     # map 28 emotions to 5 Mood buckets
-    mood_bucket = models.CharField(max_length=20, choices=MoodBucket.choices)
+    mood_bucket = models.CharField(max_length=20, choices=MoodBucket.choices, default=MoodBucket.OKAY)
     intensity = models.IntegerField(default=1)  # scale 1–5
 
-    source = models.CharField(max_length=10, choices=Source.choices)
+    source = models.CharField(max_length=10, choices=Source.choices, default=Source.AI)
 
     note = models.TextField(blank=True, null=True)
 
