@@ -60,3 +60,23 @@ class MoodChartPointSerializer(serializers.Serializer):
 class MoodChartResponseSerializer(serializers.Serializer):
     period = serializers.CharField()
     points = MoodChartPointSerializer(many=True)
+
+
+class EmotionNoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EmotionRecord
+        fields = [
+            "id",
+            "emotion",
+            "mood_bucket",
+            "intensity",
+            "note",
+            "source",
+            "detected_at",
+        ]
+
+
+class EmotionNoteListResponseSerializer(serializers.Serializer):
+    emotion = serializers.CharField()
+    total_notes = serializers.IntegerField()
+    results = EmotionNoteSerializer(many=True)

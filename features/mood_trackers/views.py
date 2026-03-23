@@ -6,9 +6,10 @@ from .serializers import (
     EmotionRecordSerializer,
     MoodCountResponseSerializer,
     MoodChartResponseSerializer,
+    EmotionNoteSerializer
 )
 from .services import EmotionService
-
+from .pagination import EmotionNotePagination
 
 class CreateEmotionRecordView(APIView):
     permission_classes = [IsAuthenticated]
@@ -62,3 +63,35 @@ class MoodChartView(APIView):
         serializer.is_valid(raise_exception=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+    
+
+class EmotionNotesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        
+        emotion = request.query_params.get("emotion")
+        period = request.query_params.get("period")
+
+        if not emotion:
+            return Response(
+                {"error": "emotion is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        queryset = EmotionService.get_notes_queryset(
+            client=request.user.client_profile,
+            emotion=emotion,
+            period=period,
+        )
+
+        paginator = EmotionNotePagination()
+        paginated_qs = paginator.paginate_queryset(queryset, request)
+
+        serializer = EmotionNoteSerializer(paginated_qs, many=True)
+
+        return paginator.get_paginated_response({
+            "emotion": emotion,
+            "total_notes": queryset.count(),
+            "results": serializer.data
+        })

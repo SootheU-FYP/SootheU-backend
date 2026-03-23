@@ -78,7 +78,8 @@ class EmotionService:
             raise ValidationError({"period": "period must be weekly, monthly, or yearly."})
 
         return start, now, trunc
-
+    
+    # --------------- Add Emotion Record ------------------
     @staticmethod
     def create_record(*, client, data: dict) -> EmotionRecord:
         emotion = data.get("emotion")
@@ -106,7 +107,8 @@ class EmotionService:
             source=source,
             note=note,
         )
-
+    
+    # --------------- Get Mood count over a specific period ------------------
     @staticmethod
     def get_mood_counts(*, client, period: str, group_by: str = "bucket"):
         start, end, _ = EmotionService._get_window(period)
@@ -144,7 +146,8 @@ class EmotionService:
             "total": qs.count(),
             "items": items,
         }
-
+    
+    # --------------- Get Mood chart over a specific period ------------------
     @staticmethod
     def get_mood_chart(*, client, period: str):
         start, end, trunc_func = EmotionService._get_window(period)
@@ -204,3 +207,37 @@ class EmotionService:
             "period": period,
             "points": points,
         }
+    
+
+    #--------------- Insight on User mood -----------
+    @staticmethod
+    def _validate_emotion(emotion):
+        valid_emotions = [choice[0] for choice in EmotionRecord.EmotionType.choices]
+        if emotion not in valid_emotions:
+            raise ValidationError("Invalid emotion provided")
+
+    @staticmethod
+    def _apply_period_filter(queryset, period):
+        now = timezone.now()
+
+        if period == "weekly":
+            return queryset.filter(detected_at__gte=now - timedelta(days=7))
+        elif period == "monthly":
+            return queryset.filter(detected_at__gte=now - timedelta(days=30))
+        elif period == "yearly":
+            return queryset.filter(detected_at__gte=now - timedelta(days=365))
+
+        return queryset
+
+    @staticmethod
+    def get_notes_queryset(client, emotion, period=None):
+        EmotionService._validate_emotion(emotion)
+
+        queryset = EmotionRecord.objects.filter(
+            client=client,
+            emotion=emotion,
+        ).exclude(note__isnull=True).exclude(note__exact="")
+
+        queryset = EmotionService._apply_period_filter(queryset, period)
+
+        return queryset.order_by("-detected_at")
