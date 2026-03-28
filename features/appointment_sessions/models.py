@@ -15,8 +15,6 @@ class AppointmentSession(models.Model):
     )
 
     session_url = models.URLField()
-
-    google_event_id = models.CharField(max_length=255, null=True, blank=True)
     
     scheduled_start = models.DateTimeField()
     scheduled_end = models.DateTimeField()
