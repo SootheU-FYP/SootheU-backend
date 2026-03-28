@@ -31,7 +31,7 @@ class AppointmentService:
         try:
             slot = Slot.objects.select_for_update().get(id=slot_id, therapist_id=therapist_id) # Lock the slot row for update to prevent race conditions
         except Slot.DoesNotExist:
-            raise ValidationError("Slot does not exist.")
+            raise NotFound("Slot does not exist.")
         
         if slot.start_time <= timezone.now():
             raise ValidationError("Cannot book past slot.")
@@ -75,7 +75,7 @@ class AppointmentService:
             # Lock the appointment row for update to prevent race conditions
             appointment = Appointment.objects.select_for_update().get(id=appointment_id)
         except Appointment.DoesNotExist:
-            raise ValidationError("Appointment does not exist.")
+            raise NotFound("Appointment does not exist.")
 
         if user.role != User.Role.CLIENT or user != appointment.client.user:
             raise PermissionDenied("Only clients that own the appointment can submit intake forms.")
@@ -249,7 +249,7 @@ class AppointmentService:
         try:
             new_slot = Slot.objects.select_for_update().get(id=appointment_change_request.proposed_slot.id)
         except Slot.DoesNotExist:
-            raise ValidationError("Proposed slot no longer exists.")
+            raise NotFound("Proposed slot no longer exists.")
 
         # perform reschedule: free old slot, assign new slot, update times
         old_slot = appointment.slot
@@ -271,6 +271,9 @@ class AppointmentService:
         if details:
             appointment_change_request.details = details
         appointment_change_request.save(update_fields=["status", "processed_at", "reason", "details"])
+
+        # Reschedule session
+        SessionServices.reschedule_session_for_appointment(appointment=appointment)
 
         # notify both parties
         title_client = "Appointment Rescheduled"

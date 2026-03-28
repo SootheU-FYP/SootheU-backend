@@ -69,3 +69,14 @@ class SessionServices:
         session.save(update_fields=["status", "actual_end"])
 
         return session
+    
+    @staticmethod
+    def reschedule_session_for_appointment(appointment):
+
+        session = AppointmentSession.objects.create(
+            appointment=appointment,
+            scheduled_start=appointment.scheduled_start,
+            scheduled_end=appointment.scheduled_end
+        )
+
+        return session
