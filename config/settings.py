@@ -185,6 +185,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "features.appointments.tasks.expire_unpaid_appointments",
         "schedule": crontab(minute="*/5"),
     },
+    "mark-no-show-appointments": {
+        "task": "features.appointments.tasks.mark_no_show_appointments",
+        "schedule": crontab(minute="*/10"), # Checks every 10 minutes
+    },
 }
 
 STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY', default="sk_test_...")
