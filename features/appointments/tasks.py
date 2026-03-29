@@ -1,8 +1,11 @@
 from celery import shared_task
 from django.utils import timezone
 from django.db import transaction
+from datetime import timedelta
+from django.db.models import F, ExpressionWrapper, DateTimeField
 from features.appointments.models import Appointment
 from features.appointments.services import AppointmentService
+
 @shared_task
 def expire_unpaid_appointments():
 
@@ -51,11 +54,16 @@ def mark_no_show_appointments():
     print("Running no-show check at:", now)
 
     with transaction.atomic():
-        # Find SCHEDULED appointments where the slot end_time is in the past
+        # Calculate end_time: start_time + (duration minutes)
+        # We use ExpressionWrapper to tell Django the result is a DateTime
         no_show_appointments = Appointment.objects.select_for_update().filter(
-            status=Appointment.AppointmentStatus.SCHEDULED,
-            slot__end_time__lte=now  # Assuming your Slot model has end_time
-        )
+            status=Appointment.AppointmentStatus.SCHEDULED
+        ).annotate(
+            calculated_end_time=ExpressionWrapper(
+                F('slot__start_time') + (F('slot__duration') * timedelta(minutes=1)),
+                output_field=DateTimeField()
+            )
+        ).filter(calculated_end_time__lte=now)
 
         count = 0
         for appointment in no_show_appointments:

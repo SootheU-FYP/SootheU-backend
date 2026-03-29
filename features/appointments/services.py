@@ -325,6 +325,7 @@ class AppointmentService:
         appointment.status = Appointment.AppointmentStatus.CANCELLED
         appointment.save(update_fields=["status"])
 
+        SessionServices.cancel_session(appointment.appointment_session)
         slot = appointment.slot
         if slot:
             slot.is_booked = False

@@ -83,3 +83,11 @@ class SessionServices:
         )
 
         return session
+    
+    @staticmethod
+    def cancel_session(session):
+        if session.status in [session.SessionStatus.COMPLETED, session.SessionStatus.CANCELLED]:
+            raise ValidationError("Cannot cancel a completed or already cancelled session.")
+
+        session.status = session.SessionStatus.CANCELLED
+        session.save(update_fields=["status"])
