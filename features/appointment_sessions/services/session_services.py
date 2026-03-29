@@ -11,11 +11,11 @@ class SessionServices:
     @staticmethod
     def create_session_for_appointment(appointment):
 
-        data = JitsiService.create_meeting(appointment)
+        meeting_link = JitsiService.create_meeting(appointment)
 
         session = AppointmentSession.objects.create(
             appointment=appointment,
-            session_url=data["meeting_link"],
+            session_url=meeting_link,
             scheduled_start=appointment.scheduled_start,
             scheduled_end=appointment.scheduled_end
         )
@@ -59,6 +59,7 @@ class SessionServices:
 
     @staticmethod
     def end_session(session, user):
+        from features.appointments.services import AppointmentService
         SessionServices.can_user_access(session, user)
 
         if session.status != session.SessionStatus.LIVE:
@@ -67,6 +68,8 @@ class SessionServices:
         session.status = session.SessionStatus.COMPLETED
         session.actual_end = timezone.now()
         session.save(update_fields=["status", "actual_end"])
+
+        AppointmentService.handle_appointment_completion(session.appointment)
 
         return session
     

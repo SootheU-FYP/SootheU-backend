@@ -12,6 +12,7 @@ class Appointment(models.Model):
         PAYMENT_PENDING = "PAYMENT_PENDING", "Payment Pending"
         SCHEDULED = "SCHEDULED", "Scheduled"
         COMPLETED = "COMPLETED", "Completed"
+        NO_SHOW = "NO_SHOW", "No Show"
         RESCHEDULED = "RESCHEDULED", "Rescheduled"
         CANCELLED = "CANCELLED", "Cancelled"
         EXPIRED = "EXPIRED", "Expired"

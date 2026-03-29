@@ -7,7 +7,6 @@ from features.intake_forms.services import IntakeFormService
 from features.slots.models import Slot
 from features.users.models import User
 from features.notifications.services.notification_services import NotificationService
-from features.payments.models import Payment
 from features.payments.services.payment_services import PaymentService
 from features.appointment_sessions.services.session_services import SessionServices
 import logging
@@ -344,3 +343,24 @@ class AppointmentService:
         NotificationService.notify_user(user=appointment.therapist.user, title="Appointment Cancelled", message=f"{appointment.client.user.name} cancelled the appointment {appointment.id}.", metadata={"appointment_id": appointment.id})
 
         return {"appointment_id": appointment.id, "refund": bool(refund_result)}
+    
+
+    def handle_appointment_no_show(appointment):
+        appointment.status = Appointment.AppointmentStatus.NO_SHOW
+        appointment.save(update_fields=["status"])
+
+        # notify therapist of no-show
+        title = "Client No-Show"
+        message = f"{appointment.client.user.name} did not show up for appointment #{appointment.id} scheduled at {appointment.scheduled_start}."
+
+        NotificationService.notify_user(user=appointment.therapist.user, title=title, message=message, metadata={"appointment_id": appointment.id})
+
+    def handle_appointment_completion(appointment):
+        appointment.status = Appointment.AppointmentStatus.COMPLETED
+        appointment.save(update_fields=["status"])
+
+        # notify client of completion
+        title = "Appointment Completed"
+        message = f"Your appointment #{appointment.id} scheduled at {appointment.scheduled_start} has been marked as completed."
+
+        NotificationService.notify_user(user=appointment.client.user, title=title, message=message, metadata={"appointment_id": appointment.id})
