@@ -44,11 +44,15 @@ INSTALLED_APPS = [
      'rest_framework',
     # Local apps
      'features.users',
+     'features.notifications',
      'features.clients',
      'features.therapists',
      'features.slots',
      'features.appointments',
      'features.intake_forms',
+     'features.payment_methods',
+     'features.payments',
+     'features.appointment_sessions',
      'features.mood_trackers',
      'features.coping_mechanisms',
 ]
@@ -156,3 +160,39 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+REDIS_URL = env('REDIS_URL', default='redis://127.0.0.1:6379/1')
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
+    }
+}
+# tell celery about redis
+CELERY_BROKER_URL = REDIS_URL
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_BACKEND = REDIS_URL
+
+from celery.schedules import crontab
+
+CELERY_BEAT_SCHEDULE = {
+    "expire-unpaid-appointments": {
+        "task": "features.appointments.tasks.expire_unpaid_appointments",
+        "schedule": crontab(minute="*/5"),
+    },
+    "mark-no-show-appointments": {
+        "task": "features.appointments.tasks.mark_no_show_appointments",
+        "schedule": crontab(minute="*/10"), # Checks every 10 minutes
+    },
+}
+
+STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY', default="sk_test_...")
+STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default="whsec_...")
+
+BREVO_API_KEY = env('BREVO_API_KEY')
+DEFAULT_FROM_EMAIL = env('EMAIL_HOST_USER')

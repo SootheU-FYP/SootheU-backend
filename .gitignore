@@ -5,3 +5,7 @@
 *.pgsql
 **/migrations/*
 !**/migrations/__init__.py
+
+**/__pycache__
+**/celerybeat-schedule*
+**credentials/google-service.json
