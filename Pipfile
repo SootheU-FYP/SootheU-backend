@@ -14,9 +14,6 @@ celery = "*"
 django-redis = "*"
 stripe = "*"
 sib-api-v3-sdk = "*"
-google-api-python-client = "*"
-google-auth = "*"
-google-auth-oauthlib = "*"
 
 [dev-packages]
 
