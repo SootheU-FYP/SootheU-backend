@@ -34,9 +34,9 @@ class TherapistProfile(models.Model):
         blank=True,
     )
 
-    prof_details = models.TextField()
-    session_charge = models.DecimalField(max_digits=10, decimal_places=2)
-    session_duration = models.PositiveIntegerField(help_text="Duration in minutes.")
+    prof_details = models.TextField(blank=True)
+    session_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    session_duration = models.PositiveIntegerField(help_text="Duration in minutes.", default=45)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     pmcd_verified = models.BooleanField(default=False)
     subscription_type = models.CharField(
