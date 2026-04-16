@@ -11,7 +11,9 @@ from django.db.models.functions import TruncYear
 from django.utils import timezone
 
 from features.appointments.models import Appointment
-from features.appointments.services import calculate_revenue_for_session
+
+""" calculate_revenue_for_session NEEDS TO BE ADDED BECAUSE IT'S NEEDED
+from features.appointments.services import calculate_revenue_for_session  """
 from features.therapists.models import TherapistProfile
 
 
@@ -138,13 +140,13 @@ class TherapistDashboardService:
         data: list[dict] = []
         for row in qs:
             total_fee = row["total_revenue"] or Decimal("0.00")
-            breakdown = calculate_revenue_for_session(therapist, total_fee)
+            """breakdown = calculate_revenue_for_session(therapist, total_fee)"""
             data.append(
                 {
                     "period": row["bucket"],
                     "total_revenue": total_fee,
-                    "platform_share": breakdown.platform_share,
-                    "therapist_share": breakdown.therapist_share,
+                    #"platform_share": breakdown.platform_share,
+                    #"therapist_share": breakdown.therapist_share,
                 }
             )
         cache.set(cache_key, data, 300)  # 5 minutes
