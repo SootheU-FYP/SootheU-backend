@@ -1,8 +1,8 @@
 from django.db import models
-from features.therapists.models import Therapist
+from features.therapists.models import TherapistProfile
 
 class Slot(models.Model):
-    therapist = models.ForeignKey(Therapist, on_delete=models.CASCADE, related_name='slots')
+    therapist = models.ForeignKey(TherapistProfile, on_delete=models.CASCADE, related_name='slots')
     start_time = models.DateTimeField(db_index=True) # Can be used to determine the month and week_day as well
     duration = models.PositiveIntegerField() #duration in minutes
     is_booked = models.BooleanField(default=False)

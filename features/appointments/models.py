@@ -1,6 +1,6 @@
 from django.db import models
+from features.therapists.models import TherapistProfile
 from features.clients.models import Client
-from features.therapists.models import Therapist
 from features.slots.models import Slot
 from django.conf import settings
 
@@ -18,7 +18,7 @@ class Appointment(models.Model):
         EXPIRED = "EXPIRED", "Expired"
     
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='appointments')
-    therapist = models.ForeignKey(Therapist, on_delete=models.CASCADE, related_name='appointments')
+    therapist = models.ForeignKey(TherapistProfile, on_delete=models.CASCADE, related_name='appointments')
     slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='appointments')
     scheduled_start = models.DateTimeField()
     scheduled_end = models.DateTimeField()
