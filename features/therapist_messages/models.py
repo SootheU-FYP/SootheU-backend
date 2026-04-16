@@ -12,12 +12,12 @@ class Conversation(models.Model):
         related_name="conversations",
         db_index=True,
     )
-    patient = models.ForeignKey(
+    client = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name="therapist_conversations",
         db_index=True,
-        limit_choices_to={"role__in": [ User.Role.CLIENT]},
+        limit_choices_to={"role__in": [User.Role.CLIENT]},
     )
     created_at = models.DateTimeField(auto_now_add=True)
     last_message_at = models.DateTimeField(default=timezone.now, db_index=True)
@@ -25,8 +25,8 @@ class Conversation(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["therapist", "patient"],
-                name="unique_conversation_per_therapist_patient",
+                fields=["therapist", "client"],
+                name="unique_conversation_per_therapist_client",
             )
         ]
         indexes = [
@@ -34,7 +34,7 @@ class Conversation(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.therapist.user.email} ↔ {self.patient.email}"
+        return f"{self.therapist.user.email} ↔ {self.client.email}"
 
 
 class Message(models.Model):

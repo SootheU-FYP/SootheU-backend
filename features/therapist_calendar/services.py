@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+from django.core.cache import cache
 from django.db.models import Count
 from django.db.models.functions import TruncDay
 from django.utils import timezone
@@ -33,6 +34,11 @@ class TherapistCalendarService:
         else:
             end = datetime(year, month + 1, 1, tzinfo=timezone.get_current_timezone())
 
+        cache_key = f"therapist:{therapist.id}:calendar:month:{year}-{month:02d}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         qs = (
             Appointment.objects.filter(
                 therapist=therapist,
@@ -44,7 +50,9 @@ class TherapistCalendarService:
             .annotate(count=Count("id"))
             .order_by("day")
         )
-        return [{"day": row["day"].date(), "count": row["count"]} for row in qs]
+        data = [{"day": row["day"].date(), "count": row["count"]} for row in qs]
+        cache.set(cache_key, data, 300)
+        return data
 
     @staticmethod
     def appointments_for_date(*, therapist: TherapistProfile, date_obj):
@@ -73,7 +81,7 @@ class TherapistCalendarService:
 
         out = []
         for appt in qs:
-            patient_name = " ".join(
+            client_name = " ".join(
                 p for p in [appt.client.first_name, appt.client.last_name] if p
             ).strip() or appt.client.email
 
@@ -91,7 +99,7 @@ class TherapistCalendarService:
             out.append(
                 {
                     "id": appt.id,
-                    "patient_name": patient_name,
+                    "client_name": client_name,
                     "issues_preview": issues_preview,
                     "fee_submitted": bool(appt.fee and appt.fee > 0),
                     "start_time": appt.appointment_datetime,

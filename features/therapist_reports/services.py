@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import timedelta
 from decimal import Decimal
 
+from django.core.cache import cache
 from django.db.models import Count, Sum, Value, Q
 from django.db.models.functions import (
     Coalesce,
@@ -24,6 +25,11 @@ class TherapistReportsService:
     def report(*, therapist: TherapistProfile, group_by: str = "week", points: int = 12):
         group_by = (group_by or "week").lower()
         now = timezone.now()
+
+        cache_key = f"therapist:{therapist.id}:reports:{group_by}:{points}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
 
         if group_by == "day":
             trunc = TruncDay("appointment_datetime")
@@ -102,5 +108,6 @@ class TherapistReportsService:
                 }
             )
 
+        cache.set(cache_key, out, 600)
         return out
 

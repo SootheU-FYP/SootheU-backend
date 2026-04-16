@@ -21,10 +21,10 @@ class TherapistMessagingService:
     """
 
     @staticmethod
-    def _has_active_window(*, therapist: TherapistProfile, patient: User) -> bool:
+    def _has_active_window(*, therapist: TherapistProfile, client: User) -> bool:
         return Appointment.objects.filter(
             therapist=therapist,
-            client=patient,
+            client=client,
             status=Appointment.AppointmentStatus.SCHEDULED,
         ).exists()
 
@@ -32,28 +32,28 @@ class TherapistMessagingService:
     def list_conversations(*, therapist: TherapistProfile):
         qs = (
             Conversation.objects.filter(therapist=therapist)
-            .select_related("patient")
+            .select_related("client")
             .order_by("-last_message_at")
         )
         out = []
         for c in qs:
-            patient_name = " ".join(
-                p for p in [c.patient.first_name, c.patient.last_name] if p
-            ).strip() or c.patient.email
+            client_name = " ".join(
+                p for p in [c.client.first_name, c.client.last_name] if p
+            ).strip() or c.client.email
             out.append(
                 {
                     "id": c.id,
-                    "patient_id": c.patient_id,
-                    "patient_name": patient_name,
+                    "client_id": c.client_id,
+                    "client_name": client_name,
                     "last_message_at": c.last_message_at,
                 }
             )
         return out
 
     @staticmethod
-    def message_history(*, therapist: TherapistProfile, patient_id: int, limit: int = 50):
+    def message_history(*, therapist: TherapistProfile, client_id: int, limit: int = 50):
         try:
-            conv = Conversation.objects.get(therapist=therapist, patient_id=patient_id)
+            conv = Conversation.objects.get(therapist=therapist, client_id=client_id)
         except Conversation.DoesNotExist:
             raise NotFound("Conversation not found.")
 
@@ -72,7 +72,7 @@ class TherapistMessagingService:
             }
             for m in reversed(list(qs))
         ]
-        return {"conversation_id": conv.id, "patient_id": patient_id, "messages": data}
+        return {"conversation_id": conv.id, "client_id": client_id, "messages": data}
 
     @staticmethod
     @transaction.atomic
@@ -80,7 +80,7 @@ class TherapistMessagingService:
         *,
         therapist: TherapistProfile,
         therapist_user: User,
-        patient_id: int,
+        client_id: int,
         text: str = "",
         attachment_url: str = "",
     ):
@@ -88,22 +88,22 @@ class TherapistMessagingService:
             raise ValidationError("Message text or attachment_url is required.")
 
         try:
-            patient = User.objects.get(id=patient_id)
+            client = User.objects.get(id=client_id)
         except User.DoesNotExist:
-            raise NotFound("Patient not found.")
+            raise NotFound("Client not found.")
 
-        if patient.role not in (User.Role.PATIENT, User.Role.CLIENT):
-            raise ValidationError("Target user is not a patient.")
+        if client.role not in (User.Role.CLIENT,):
+            raise ValidationError("Target user is not a client.")
 
         if not TherapistMessagingService._has_active_window(
-            therapist=therapist, patient=patient
+            therapist=therapist, client=client
         ):
             raise PermissionDenied(
-                "Messaging is allowed only with patients who have an active scheduled appointment."
+                "Messaging is allowed only with clients who have an active scheduled appointment."
             )
 
         conv, _ = Conversation.objects.select_for_update().get_or_create(
-            therapist=therapist, patient=patient
+            therapist=therapist, client=client
         )
 
         msg = Message.objects.create(

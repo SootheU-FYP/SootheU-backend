@@ -11,9 +11,9 @@ from features.users.models import User
 
 class TherapistPatientsService:
     @staticmethod
-    def list_patients(*, therapist: TherapistProfile, search: str | None = None):
+    def list_clients(*, therapist: TherapistProfile, search: str | None = None):
         """
-        Return patient banners ordered by latest appointment datetime.
+        Return client banners ordered by latest appointment datetime.
         """
 
         appt_qs = Appointment.objects.filter(therapist=therapist).select_related(
@@ -76,13 +76,13 @@ class TherapistPatientsService:
         return out
 
     @staticmethod
-    def patient_detail(*, therapist: TherapistProfile, patient_id: int):
+    def client_detail(*, therapist: TherapistProfile, client_id: int):
         """
-        Patient detail limited to the therapist's relationship with that patient.
+        Client detail limited to the therapist's relationship with that client.
         """
 
         qs = (
-            Appointment.objects.filter(therapist=therapist, client_id=patient_id)
+            Appointment.objects.filter(therapist=therapist, client_id=client_id)
             .select_related("client")
             .select_related("intake_form")
             .order_by("-appointment_datetime")

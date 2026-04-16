@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import timedelta
 from decimal import Decimal
 
+from django.core.cache import cache
 from django.db.models import Count, Sum, Value
 from django.db.models import Q
 from django.db.models.functions import Coalesce, TruncDay, TruncWeek, TruncMonth
@@ -18,18 +19,30 @@ class TherapistDashboardService:
     @staticmethod
     def visits_today(*, therapist: TherapistProfile) -> int:
         today = timezone.localdate()
-        return (
+        cache_key = f"therapist:{therapist.id}:dashboard:visits_today:{today.isoformat()}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        value = (
             Appointment.objects.filter(
                 therapist=therapist,
                 appointment_datetime__date=today,
                 status=Appointment.AppointmentStatus.SCHEDULED,
             ).count()
         )
+        cache.set(cache_key, value, 60)  # 1 minute TTL
+        return value
 
     @staticmethod
     def patient_stats(*, therapist: TherapistProfile) -> dict:
         today = timezone.localdate()
         qs = Appointment.objects.filter(therapist=therapist)
+
+        cache_key = f"therapist:{therapist.id}:dashboard:patient_stats:{today.isoformat()}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
 
         total_patients = qs.values("client_id").distinct().count()
         patients_seen_today = (
@@ -51,21 +64,30 @@ class TherapistDashboardService:
             .count()
         )
 
-        return {
+        data = {
             "total_patients": total_patients,
             "patients_seen_today": patients_seen_today,
             "upcoming_patients_today": upcoming_patients_today,
         }
+        cache.set(cache_key, data, 60)
+        return data
 
     @staticmethod
     def appointment_summary(*, therapist: TherapistProfile) -> dict:
+        cache_key = f"therapist:{therapist.id}:dashboard:appointment_summary"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         qs = Appointment.objects.filter(therapist=therapist)
         agg = qs.aggregate(
             scheduled=Count("id", filter=Q(status=Appointment.AppointmentStatus.SCHEDULED)),
             completed=Count("id", filter=Q(status=Appointment.AppointmentStatus.COMPLETED)),
             cancelled=Count("id", filter=Q(status=Appointment.AppointmentStatus.CANCELLED)),
         )
-        return {k: int(v or 0) for k, v in agg.items()}
+        data = {k: int(v or 0) for k, v in agg.items()}
+        cache.set(cache_key, data, 60)
+        return data
 
     @staticmethod
     def revenue(
@@ -78,6 +100,10 @@ class TherapistDashboardService:
         """
 
         period = (period or "").lower()
+        cache_key = f"therapist:{therapist.id}:dashboard:revenue:{period}:{points}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
         now = timezone.now()
 
         if period == "daily":
@@ -121,5 +147,6 @@ class TherapistDashboardService:
                     "therapist_share": breakdown.therapist_share,
                 }
             )
+        cache.set(cache_key, data, 300)  # 5 minutes
         return data
 

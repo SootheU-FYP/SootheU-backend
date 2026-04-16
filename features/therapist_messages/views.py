@@ -31,7 +31,7 @@ class MessageHistoryView(APIView):
     permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
 
     @extend_schema(responses={"200": {"type": "object"}})
-    def get(self, request, patient_id: int):
+    def get(self, request, client_id: int):
         therapist = request.user.therapist_profile
         try:
             limit = int(request.query_params.get("limit", "50"))
@@ -39,7 +39,7 @@ class MessageHistoryView(APIView):
             raise ValidationError("limit must be an integer")
 
         data = TherapistMessagingService.message_history(
-            therapist=therapist, patient_id=patient_id, limit=limit
+            therapist=therapist, client_id=client_id, limit=limit
         )
         return Response(data)
 
@@ -56,7 +56,7 @@ class SendMessageView(APIView):
         data = TherapistMessagingService.send_message(
             therapist=therapist,
             therapist_user=request.user,
-            patient_id=payload["patient_id"],
+            client_id=payload["client_id"],
             text=payload.get("text", ""),
             attachment_url=payload.get("attachment_url", ""),
         )

@@ -22,7 +22,7 @@ class PatientsListView(APIView):
     def get(self, request):
         therapist = request.user.therapist_profile
         search = request.query_params.get("search")
-        data = TherapistPatientsService.list_patients(therapist=therapist, search=search)
+        data = TherapistPatientsService.list_clients(therapist=therapist, search=search)
         return Response({"data": data})
 
 
@@ -32,8 +32,8 @@ class PatientDetailView(APIView):
     @extend_schema(responses={"200": {"type": "object"}})
     def get(self, request, id: int):
         therapist = request.user.therapist_profile
-        data = TherapistPatientsService.patient_detail(
-            therapist=therapist, patient_id=id
+        data = TherapistPatientsService.client_detail(
+            therapist=therapist, client_id=id
         )
         return Response(data)
 

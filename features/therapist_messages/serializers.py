@@ -3,8 +3,8 @@ from rest_framework import serializers
 
 class ConversationSerializer(serializers.Serializer):
     id = serializers.IntegerField()
-    patient_id = serializers.IntegerField()
-    patient_name = serializers.CharField()
+    client_id = serializers.IntegerField()
+    client_name = serializers.CharField()
     last_message_at = serializers.DateTimeField()
 
 
@@ -17,7 +17,7 @@ class MessageSerializer(serializers.Serializer):
 
 
 class SendMessageSerializer(serializers.Serializer):
-    patient_id = serializers.IntegerField()
+    client_id = serializers.IntegerField()
     text = serializers.CharField(required=False, allow_blank=True)
     attachment_url = serializers.URLField(required=False, allow_blank=True)
 

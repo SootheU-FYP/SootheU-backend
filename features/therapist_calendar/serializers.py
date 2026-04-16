@@ -8,7 +8,7 @@ class MonthlyAggregationPointSerializer(serializers.Serializer):
 
 class CalendarAppointmentSerializer(serializers.Serializer):
     id = serializers.IntegerField()
-    patient_name = serializers.CharField()
+    client_name = serializers.CharField()
     issues_preview = serializers.CharField(allow_blank=True)
     fee_submitted = serializers.BooleanField()
     start_time = serializers.DateTimeField()
