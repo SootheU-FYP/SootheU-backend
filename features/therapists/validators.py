@@ -5,7 +5,7 @@ class IsTherapistAccountHolder(BasePermission):
     """
     Therapist-only permission:
     - authenticated
-    - role == "therapist"
+    - role == "therapist" || "THERAPIST"
     - has therapist_profile
     """
 
@@ -13,9 +13,13 @@ class IsTherapistAccountHolder(BasePermission):
 
     def has_permission(self, request, view):
         user = getattr(request, "user", None)
+        # print("USER:", user)
+        # print("ROLE:", getattr(user, "role", None))
+        # print("AUTH:", user.is_authenticated)
         if not user or not user.is_authenticated:
             return False
-        if getattr(user, "role", None) != "therapist":
+        # if getattr(user, "role", None) != ("therapist" or "THERAPIST"):
+        if user.role not in ["therapist", "THERAPIST"]:
             return False
         return hasattr(user, "therapist_profile")
 
