@@ -9,3 +9,4 @@
 **/__pycache__
 **/celerybeat-schedule*
 **credentials/google-service.json
+**/.postman

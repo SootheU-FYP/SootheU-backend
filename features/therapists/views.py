@@ -5,6 +5,21 @@ from rest_framework.permissions import IsAuthenticated
 from .validators import IsTherapistAccountHolder
 from .serializers import TherapistProfileReadSerializer, TherapistProfileUpdateSerializer
 from .services import TherapistService
+from rest_framework import status
+from .models import (
+    TherapistCertificate,
+    TherapistAchievement,
+    TherapistEducation,
+)
+from .serializers import (
+    TherapistCertificateSerializer,
+    TherapistAchievementSerializer,
+    TherapistEducationSerializer,
+)
+from .models import Speciality
+from .serializers import SpecialitySerializer
+from rest_framework.permissions import IsAuthenticated
+
 
 try:
     from drf_spectacular.utils import extend_schema
@@ -31,3 +46,174 @@ class MyTherapistProfileView(APIView):
         serializer.is_valid(raise_exception=True)
         updated = TherapistService.update_profile(therapist=profile, data=dict(serializer.validated_data))
         return Response(TherapistProfileReadSerializer(updated).data)
+
+# Certificate View
+
+class TherapistCertificateView(APIView):
+    permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
+
+    def get(self, request):
+        profile = request.user.therapist_profile
+        data = profile.certificates.all()
+        return Response(TherapistCertificateSerializer(data, many=True).data)
+
+    def post(self, request):
+        profile = request.user.therapist_profile
+        serializer = TherapistCertificateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(therapist=profile)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def delete(self, request):
+        cert_id = request.data.get("id")
+        profile = request.user.therapist_profile
+
+        try:
+            obj = TherapistCertificate.objects.get(id=cert_id, therapist=profile)
+            obj.delete()
+            return Response({"message": "Deleted"})
+        except TherapistCertificate.DoesNotExist:
+            return Response({"error": "Not found"}, status=404)
+
+
+# Achievements View
+class TherapistAchievementView(APIView):
+    permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
+
+    def get(self, request):
+        profile = request.user.therapist_profile
+        data = profile.achievements.all()
+        return Response(TherapistAchievementSerializer(data, many=True).data)
+
+    def post(self, request):
+        profile = request.user.therapist_profile
+        serializer = TherapistAchievementSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(therapist=profile)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def delete(self, request):
+        obj_id = request.data.get("id")
+        profile = request.user.therapist_profile
+
+        try:
+            obj = TherapistAchievement.objects.get(id=obj_id, therapist=profile)
+            obj.delete()
+            return Response({"message": "Deleted"})
+        except TherapistAchievement.DoesNotExist:
+            return Response({"error": "Not found"}, status=404)
+        
+#Education View
+class TherapistEducationView(APIView):
+    permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
+
+    def get(self, request):
+        profile = request.user.therapist_profile
+        data = profile.educations.all()
+        return Response(TherapistEducationSerializer(data, many=True).data)
+
+    def post(self, request):
+        profile = request.user.therapist_profile
+        serializer = TherapistEducationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(therapist=profile)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def delete(self, request):
+        obj_id = request.data.get("id")
+        profile = request.user.therapist_profile
+
+        try:
+            obj = TherapistEducation.objects.get(id=obj_id, therapist=profile)
+            obj.delete()
+            return Response({"message": "Deleted"})
+        except TherapistEducation.DoesNotExist:
+            return Response({"error": "Not found"}, status=404)
+
+
+#Specialities
+class TherapistSpecialityView(APIView):
+    permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
+
+    def get(self, request):
+        profile = request.user.therapist_profile
+        data = profile.specialities.all()
+        return Response(SpecialitySerializer(data, many=True).data)
+
+    # def post(self, request):
+    #     profile = request.user.therapist_profile
+
+    #     speciality_ids = request.data.get("speciality_ids", [])
+
+    #     profile.specialities.set(
+    #         Speciality.objects.filter(id__in=speciality_ids)
+    #     )
+
+    #     return Response({"message": "Specialities updated"})
+    def post(self, request):
+        profile = request.user.therapist_profile
+
+        name = request.data.get("name")
+
+        if not name:
+            return Response({"error": "name required"}, status=400)
+
+        speciality, _ = Speciality.objects.get_or_create(name=name)
+
+        profile.specialities.add(speciality)
+
+        return Response({
+            "added": speciality.id,
+            "name": speciality.name
+        })
+
+    def delete(self, request):
+        profile = request.user.therapist_profile
+        profile.specialities.clear()
+        return Response({"message": "All specialities removed"})
+    
+
+#Language View
+from .models import Language
+from .serializers import LanguageSerializer
+
+
+class TherapistLanguageView(APIView):
+    permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
+
+    def get(self, request):
+        profile = request.user.therapist_profile
+        data = profile.languages.all()
+        return Response(LanguageSerializer(data, many=True).data)
+
+    # def post(self, request):
+    #     profile = request.user.therapist_profile
+
+    #     language_ids = request.data.get("language_ids", [])
+
+    #     profile.languages.set(
+    #         Language.objects.filter(id__in=language_ids)
+    #     )
+
+    #     return Response({"message": "Languages updated"})
+    def post(self, request):
+        profile = request.user.therapist_profile
+
+        name = request.data.get("name")
+
+        if not name:
+            return Response({"error": "name required"}, status=400)
+
+        language, _ = Language.objects.get_or_create(name=name)
+
+        profile.languages.add(language)
+
+        return Response({
+            "added": language.id,
+            "name": language.name
+        })
+
+    def delete(self, request):
+        profile = request.user.therapist_profile
+        profile.languages.clear()
+        return Response({"message": "All languages removed"})

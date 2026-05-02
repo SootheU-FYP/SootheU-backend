@@ -34,13 +34,23 @@ class TherapistService:
             setattr(therapist, attr, value)
         therapist.save()
 
+        # if speciality_ids is not None:
+        #     specs = list(Speciality.objects.filter(id__in=speciality_ids))
+        #     therapist.specialities.set(specs)
+
+        # if language_ids is not None:
+        #     langs = list(Language.objects.filter(id__in=language_ids))
+        #     therapist.languages.set(langs)
         if speciality_ids is not None:
-            specs = list(Speciality.objects.filter(id__in=speciality_ids))
+            specs = Speciality.objects.filter(id__in=speciality_ids)
             therapist.specialities.set(specs)
 
         if language_ids is not None:
-            langs = list(Language.objects.filter(id__in=language_ids))
+            langs = Language.objects.filter(id__in=language_ids)
             therapist.languages.set(langs)
+
+        # 🔥 FORCE REFRESH M2M CACHE
+        therapist.refresh_from_db()
 
         return therapist
 

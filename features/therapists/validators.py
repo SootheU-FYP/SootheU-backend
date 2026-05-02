@@ -22,4 +22,5 @@ class IsTherapistAccountHolder(BasePermission):
         if user.role not in ["therapist", "THERAPIST"]:
             return False
         return hasattr(user, "therapist_profile")
+    
 
