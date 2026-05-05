@@ -8,8 +8,8 @@ class ReportPointSerializer(serializers.Serializer):
     completed = serializers.IntegerField()
     cancelled = serializers.IntegerField()
     completion_rate = serializers.FloatField()
-    high_priority = serializers.IntegerField()
-    medium_priority = serializers.IntegerField()
-    low_priority = serializers.IntegerField()
+    # high_priority = serializers.IntegerField()
+    # medium_priority = serializers.IntegerField()
+    # low_priority = serializers.IntegerField()
     intakes_submitted = serializers.IntegerField()
 
