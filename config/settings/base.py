@@ -15,20 +15,17 @@ from datetime import timedelta
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env=environ.Env(DEBUG=(bool,False))
 environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+
+DEBUG = env("DEBUG")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env('SECRET_KEY')
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env('DEBUG', default=False)
-
-ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -198,8 +195,8 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY', default="sk_test_...")
-STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default="whsec_...")
+STRIPE_SECRET_KEY = env('STRIPE_SECRET_KEY')
+STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET')
 
 BREVO_API_KEY = env('BREVO_API_KEY')
-DEFAULT_FROM_EMAIL = env('EMAIL_HOST_USER')
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
