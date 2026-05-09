@@ -17,6 +17,8 @@ sib-api-v3-sdk = "*"
 whitenoise = "*"
 django-cors-headers = "*"
 daphne = "*"
+channels = "*"
+channels-redis = "*"
 
 [dev-packages]
 

@@ -24,9 +24,6 @@ RUN pipenv install --system --deploy
 #copy project files
 COPY . .
 
-#collect static files
-RUN python manage.py collectstatic --noinput
-
 #expose port 8000
 EXPOSE 8000
 
