@@ -28,6 +28,6 @@ urlpatterns = [
     path(
         "overview/",
         DashboardOverviewView.as_view(),
-        name="therapist-dashboard-overview",
+        name="therapist-dashboard",
     ),
 ]

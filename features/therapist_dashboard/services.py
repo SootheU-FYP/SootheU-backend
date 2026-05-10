@@ -232,7 +232,8 @@ class TherapistDashboardService:
         ).count()
 
         today_revenue = (
-            Decimal(completed_today) * therapist.session_charge
+            # Decimal(completed_today) * therapist.session_charge
+            Decimal(completed_today) * Decimal(str(therapist.session_charge))
         )
 
         # -----------------------------
