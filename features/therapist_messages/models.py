@@ -50,11 +50,14 @@ class Message(models.Model):
     )
     text = models.TextField(blank=True)
     attachment_url = models.URLField(blank=True)
+    is_read = models.BooleanField(default=False, db_index=True)
+    read_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
         indexes = [
             models.Index(fields=["conversation", "created_at"]),
+            models.Index(fields=["conversation", "is_read", "created_at"]),
         ]
 
     def __str__(self):
