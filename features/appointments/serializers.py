@@ -26,6 +26,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "slot",
             "scheduled_start",
             "scheduled_end",
+            "fee",
             "status",
             "expires_at",
             "created_at",
@@ -45,10 +46,11 @@ class AppointmentListSerializer(serializers.ModelSerializer):
     scheduled_date = serializers.SerializerMethodField()
     start_time = serializers.SerializerMethodField()
     end_time = serializers.SerializerMethodField()
+    fee = serializers.DecimalField(max_digits=10, decimal_places=2)
 
     class Meta:
         model = Appointment
-        fields = ["id", "therapist_name", "scheduled_date", "start_time", "end_time"]
+        fields = ["id", "therapist_name", "scheduled_date", "start_time", "end_time", "fee"]
 
     def get_therapist_name(self, obj):
         return getattr(obj.therapist.user, "name", obj.therapist.user.email)
