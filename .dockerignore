@@ -8,18 +8,12 @@ __pycache__/
 
 venv/
 .venv/
-pip-wheel-metadata
+
 .git/
-.gitignore
 
 media/
-
 dist/
-build
+build/
+
 *.sqlite3
-**/staticfiles/
-**/Dockerfile
-**/docker-compose.yml
-**/.git
-**/.gitignore
-**/__pycache__
+staticfiles/
