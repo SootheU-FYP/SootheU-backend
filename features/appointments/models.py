@@ -22,6 +22,7 @@ class Appointment(models.Model):
     slot = models.ForeignKey(Slot, on_delete=models.PROTECT, related_name='appointments')
     scheduled_start = models.DateTimeField()
     scheduled_end = models.DateTimeField()
+    fee = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     status = models.CharField(max_length=20, choices=AppointmentStatus.choices, default=AppointmentStatus.RESERVED)
     expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

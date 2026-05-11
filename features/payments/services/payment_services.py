@@ -2,7 +2,6 @@ from django.utils import timezone
 import logging
 import stripe
 
-from django.db import transaction
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from decimal import Decimal
 
@@ -17,15 +16,13 @@ logger = logging.getLogger(__name__)
 class PaymentService:
 
     @staticmethod
-    @transaction.atomic
-    def create_payment_intent(user, appointment_id, amount=None, payment_method_id=None):
+    def create_payment_intent(user, appointment_id, payment_method_id=None):
 
         client = user.client_profile
 
         try:
             appointment = (
                 Appointment.objects
-                .select_for_update()
                 .select_related("client__user")
                 .get(id=appointment_id)
             )
@@ -43,7 +40,7 @@ class PaymentService:
 
         if appointment.status not in allowed_status:
             raise ValidationError("Appointment cannot be paid in its current state.")
-        
+
         if appointment.scheduled_start and appointment.scheduled_start < timezone.now():
             raise ValidationError("Cannot pay for an appointment that has already started.")
         
@@ -57,7 +54,8 @@ class PaymentService:
             ]
         ).first()
 
-        if existing_payment:
+        if existing_payment and existing_payment.stripe_payment_intent_id:
+
             intent = StripeService.retrieve_payment_intent(
                 existing_payment.stripe_payment_intent_id
             )
@@ -66,31 +64,38 @@ class PaymentService:
                 "client_secret": intent.client_secret,
                 "payment_id": existing_payment.id
             }
-
+        
         # determine amount
-        if hasattr(appointment, "price") and appointment.price:
-            amount = Decimal(appointment.price)
+        amount = None
+
+        if hasattr(appointment, "fee") and appointment.fee:
+            amount = Decimal(appointment.fee)
 
         if not amount:
             raise ValidationError({"amount": "Payment amount is required."})
 
+        pm = None
+
         try:
 
             if payment_method_id:
-                try:
-                    pm = PaymentMethod.objects.filter(
-                        id=payment_method_id,
-                        client=client,
-                        is_active=True
-                    ).first()
-                except PaymentMethod.DoesNotExist:
-                    raise NotFound({"payment_method_id": "Payment method not found."})
 
+                pm = PaymentMethod.objects.filter(
+                    id=payment_method_id,
+                    client=client,
+                    is_active=True
+                ).first()
+
+                if not pm:
+                    raise NotFound({
+                        "payment_method_id": "Payment method not found."
+                    })
             # ensure stripe customer exists
             if not client.stripe_customer_id:
                 client.stripe_customer_id = StripeService.create_customer(client)
                 client.save(update_fields=["stripe_customer_id"])
 
+            # Create payment FIRST
             payment = Payment.objects.create(
                 appointment=appointment,
                 client=client,
@@ -98,47 +103,67 @@ class PaymentService:
                 currency="usd",
                 status=Payment.Status.INITIATED
             )
-            
+
+            # Create Stripe PaymentIntent AFTER payment row exists
             intent = StripeService.create_payment_intent(
                 client=client,
                 appointment=appointment,
                 amount=amount,
                 currency="usd",
-                payment_method=pm.stripe_payment_method_id,
+                payment_method=pm.stripe_payment_method_id if pm else None,
                 idempotency_key=f"appointment-{payment.id}",
-                off_session=bool(pm.stripe_payment_method_id)  # if we pass a saved PM, we likely want off_session True
+                off_session=bool(pm and pm.stripe_payment_method_id),  #if we pass a saved PM, we likely want off_session True
+
+                metadata={
+                    "payment_id": str(payment.id),
+                    "appointment_id": str(appointment.id),
+                }
             )
 
             payment.stripe_payment_intent_id = intent.id
-            payment.save(update_fields=["stripe_payment_intent_id"])
+            payment.status = Payment.Status.PROCESSING
+
+            payment.save(update_fields=[
+                "stripe_payment_intent_id",
+                "status"
+            ])
 
             appointment.status = Appointment.AppointmentStatus.PAYMENT_PENDING
+
             appointment.save(update_fields=["status"])
 
         except stripe.error.CardError as error:
             logger.exception("Stripe card error.")
             raise ValidationError({"detail": str(error)})
 
+        except stripe.InvalidRequestError as error:
+            logger.exception(
+                "Stripe invalid request while creating PaymentIntent: %s",
+                str(error)
+            )
+            raise ValidationError({
+                "detail": "Payment provider rejected the payment request. "
+                          + str(error)
+            })
+
         except stripe.error.StripeError:
             logger.exception("Stripe API error.")
-            raise ValidationError({"detail": "Payment provider error."})
+            raise ValidationError({
+                "detail": "Payment provider error."
+            })
 
         except Exception:
             logger.exception("Unexpected payment creation error.")
-            raise ValidationError({"detail": "Unexpected server error."})
-        
-        except stripe.InvalidRequestError as error:
-            logger.exception("Stripe invalid request while creating PaymentIntent: %s", str(error))
-            # give useful message if Stripe complains about the payment_method param
-            raise ValidationError({"detail": "Payment provider rejected the payment request. " + str(error)})
+            raise ValidationError({
+                "detail": "Unexpected server error."
+            })
 
         return {
             "client_secret": intent.client_secret,
             "payment_id": payment.id
         }
-    
+
     @staticmethod
-    @transaction.atomic
     def refund_payment_for_appointment(appointment):
 
         # Finds successful payment
@@ -151,6 +176,7 @@ class PaymentService:
             return None
 
         try:
+
             # Calls Stripe refund
             refund = StripeService.refund_payment_intent(
                 payment.stripe_payment_intent_id
@@ -164,9 +190,11 @@ class PaymentService:
             return refund
 
         except Exception as e:
+
             logger.exception(
                 "Refund failed for payment %s: %s",
                 getattr(payment, "id", None),
                 e
             )
+
             raise ValidationError("Refund failed: " + str(e))

@@ -9,6 +9,31 @@ except Exception:  # pragma: no cover
 
 logger = logging.getLogger(__name__)
 
+try:
+    from asgiref.sync import async_to_sync
+    from channels.layers import get_channel_layer
+except Exception:  # pragma: no cover
+    async_to_sync = None
+    get_channel_layer = None
+
+
+def publish_conversation_event(*, conversation_id: int, payload: dict) -> None:
+    """
+    Broadcast message events to a conversation websocket group.
+    """
+    if not async_to_sync or not get_channel_layer:
+        return
+    channel_layer = get_channel_layer()
+    if channel_layer is None:
+        return
+    async_to_sync(channel_layer.group_send)(
+        f"conversation_{conversation_id}",
+        {
+            "type": "chat.event",
+            "payload": payload,
+        },
+    )
+
 
 if shared_task:
 

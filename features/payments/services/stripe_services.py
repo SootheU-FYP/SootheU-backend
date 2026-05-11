@@ -29,7 +29,7 @@ class StripeService:
         return stripe.PaymentMethod.detach(payment_method_id)
 
     @staticmethod
-    def create_payment_intent(client, appointment, amount, currency="usd", idempotency_key=None, payment_method=None, off_session=False):
+    def create_payment_intent(client, appointment, amount, currency="usd", idempotency_key=None, payment_method=None, off_session=False, metadata=None):
         """
         Create a PaymentIntent on Stripe.
         - amount: decimal in major units (e.g., 50.00)
@@ -41,10 +41,7 @@ class StripeService:
             "currency": currency,
             "customer": client.stripe_customer_id,
             "payment_method_types": ["card"], # prevents stripe from assuming redirect flows. We only support card payments for now.
-            "metadata": {
-                "appointment_id": str(appointment.id),
-                "client_id": str(client.id),
-            },
+            "metadata": metadata
         }
 
         if payment_method:
