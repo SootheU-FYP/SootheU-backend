@@ -23,7 +23,7 @@ jobs:
             -e DJANGO_SETTINGS_MODULE=config.settings.development \
             -e SECRET_KEY='${{ secrets.SECRET_KEY }}' \
             -e DATABASE_URL='${{ secrets.DATABASE_URL }}' \
-            ${{ secrets.DOCKERHUB_USERNAME }}/sootheu-backend-dev:${{ github.sha }} \
+            ${{ secrets.DOCKERHUB_USERNAME }}/sootheu-backend-dev:latest \
             python manage.py migrate --noinput
 
       - name: Collect static files
@@ -32,7 +32,7 @@ jobs:
             -e DJANGO_SETTINGS_MODULE=config.settings.development \
             -e SECRET_KEY='${{ secrets.SECRET_KEY }}' \
             -e DATABASE_URL='${{ secrets.DATABASE_URL }}' \
-            ${{ secrets.DOCKERHUB_USERNAME }}/sootheu-backend-dev:${{ github.sha }} \
+            ${{ secrets.DOCKERHUB_USERNAME }}/sootheu-backend-dev:latest \
             python manage.py collectstatic --noinput
 
   deploy-dev-job:
