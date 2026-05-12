@@ -14,6 +14,7 @@ celery = "*"
 django-redis = "*"
 stripe = "*"
 sib-api-v3-sdk = "*"
+pyjokes = "*"
 
 [dev-packages]
 
