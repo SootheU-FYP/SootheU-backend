@@ -2,7 +2,8 @@ from django.db import IntegrityError, transaction
 from rest_framework.exceptions import ValidationError
 
 from features.appointments.models import Appointment
-from .models import IntakeForm
+from features.users.models import User
+from .models import IntakeForm, OnboardingQuestionnaire
 
 
 class IntakeFormService:
@@ -28,3 +29,28 @@ class IntakeFormService:
             return IntakeForm.objects.get(appointment_id=appointment_id)
         except IntakeForm.DoesNotExist:
             raise ValidationError("No intake form found for this appointment.")
+
+
+class OnboardingQuestionnaireService:
+
+    @staticmethod
+    @transaction.atomic
+    def create_or_update_questionnaire(user, data: dict) -> OnboardingQuestionnaire:
+        if user.role != User.Role.CLIENT:
+            return None
+
+        questionnaire, _ = OnboardingQuestionnaire.objects.update_or_create(
+            user=user,
+            defaults=data,
+        )
+        return questionnaire
+
+    @staticmethod
+    def get_questionnaire_for_user(user):
+        if user.role != User.Role.CLIENT:
+            return None
+
+        try:
+            return OnboardingQuestionnaire.objects.get(user=user)
+        except OnboardingQuestionnaire.DoesNotExist:
+            return None
