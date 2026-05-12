@@ -8,8 +8,9 @@ class CopingMechanismService:
 
     @staticmethod
     def list_by_category(category: str):
+        coping_mechanism_query_set = CopingMechanism.objects.all()
         if category:
-            coping_mechanism_query_set = CopingMechanism.objects.filter(category__iexact=category)
+            coping_mechanism_query_set = coping_mechanism_query_set.filter(category__iexact=category)
             if not coping_mechanism_query_set:
                 raise NotFound("Coping Mechanisms for " + category +" is not found")
         return coping_mechanism_query_set
