@@ -10,7 +10,7 @@ class Client(models.Model):
         related_name="client_profile"
     )
 
-    emergency_contact_number = models.CharField(max_length=20)
+    emergency_contact_number = models.CharField(max_length=20, blank=True, null=True)
 
     stripe_customer_id = models.CharField(max_length=255, blank=True, null=True)
 

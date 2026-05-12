@@ -1,7 +1,8 @@
+from django.conf import settings
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import (
@@ -9,6 +10,9 @@ from .serializers import (
     UserReadSerializer,
     LoginSerializer,
     RefreshSerializer,
+    SendOTPSerializer,
+    VerifyOTPSerializer,
+    UserConsentSerializer,
 )
 from .services import UserService
 
@@ -32,7 +36,8 @@ class RegisterView(APIView):
             "tokens": {
                 "access": str(access),
                 "refresh": str(refresh)
-            }
+            },
+            "next_step": UserService.determine_next_step(user)
         }, status=status.HTTP_201_CREATED)
     
     
@@ -55,8 +60,107 @@ class LoginView(APIView):
             "tokens": {
                 "access": result["access"],
                 "refresh": result["refresh"],
-            }
+            },
+            "next_step": UserService.determine_next_step(result["user"])
         }, status=status.HTTP_200_OK)
+
+
+class SendOTPView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = SendOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        otp = UserService.send_registration_otp(serializer.validated_data["email"])
+        response_data = {"detail": "OTP sent to provided email."}
+
+        if settings.DEBUG and otp is not None:
+            response_data["otp_code"] = otp.code
+
+        return Response(response_data, status=status.HTTP_200_OK)
+
+
+class VerifyOTPView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = VerifyOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        UserService.verify_registration_otp(
+            email=serializer.validated_data["email"],
+            otp_code=serializer.validated_data["otp_code"],
+        )
+        return Response({"detail": "OTP verified successfully."}, status=status.HTTP_200_OK)
+
+
+class ConsentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        consent = getattr(request.user, "consent", None)
+        if consent:
+            serializer = UserConsentSerializer(consent)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+        return Response(
+            {
+                "terms_accepted": False,
+                "privacy_accepted": False,
+                "health_disclaimer_accepted": False,
+                "accepted_at": None,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request):
+        serializer = UserConsentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        consent = UserService.create_or_update_consent(
+            request.user,
+            serializer.validated_data,
+        )
+        response_serializer = UserConsentSerializer(consent)
+        return Response(
+            {
+                **response_serializer.data,
+                "next_step": UserService.determine_next_step(request.user),
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ConsentPolicyView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(
+            {
+                "terms": "I have read and agree to the SootheU Terms of Service, including the acceptable use policy and service limitations.",
+                "privacy_policy": "I understand how SootheU collects, uses, and protects my personal information as described in the Privacy Policy.",
+                "health_disclaimer": "I understand that SootheU is not a substitute for professional medical advice, diagnosis, or treatment. I will seek immediate help if needed.",
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class DashboardView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        data = UserService.get_dashboard_data(request.user)
+        user_serializer = UserReadSerializer(data["user"])
+        response = {
+            "user": user_serializer.data,
+            "consent": data["consent"],
+            "latest_mood": data["latest_mood"],
+            "next_appointment": data["next_appointment"],
+            "coping_tools": data["coping_tools"],
+            "daily_joke": data["daily_joke"],
+        }
+        return Response(response, status=status.HTTP_200_OK)
 
 
 class RefreshView(APIView):

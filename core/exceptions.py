@@ -1,10 +1,18 @@
 from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.exceptions import APIException
 from django.utils.timezone import now
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+class ClientOnlyException(APIException):
+    """Exception raised when a non-client user tries to access client-only endpoints"""
+    status_code = status.HTTP_403_FORBIDDEN
+    default_detail = "This endpoint is only available for clients."
+    default_code = "client_only_access"
 
 
 def custom_exception_handler(exc, context):
