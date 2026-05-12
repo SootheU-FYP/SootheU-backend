@@ -1,9 +1,10 @@
 from rest_framework import serializers
-from .models import User
+from .models import User, UserConsent
 
 # ------------------- User Create Serializer -------------------
 class UserCreateSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
+    otp_code = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
@@ -13,10 +14,19 @@ class UserCreateSerializer(serializers.ModelSerializer):
             "name",
             "role",
             "password",
+            "otp_code",
         ]
         read_only_fields = ["id"]
 
+    def validate_role(self, value):
+        if value == User.Role.ADMIN:
+            raise serializers.ValidationError("Cannot register with admin role.")
+        if value not in [User.Role.CLIENT, User.Role.THERAPIST]:
+            raise serializers.ValidationError("Invalid role.")
+        return value
+
     def create(self, validated_data):
+        validated_data.pop("otp_code", None)
         return User.objects.create_user(**validated_data)
 
 # ------------------- Login Serializer -------------------
@@ -24,6 +34,27 @@ class UserCreateSerializer(serializers.ModelSerializer):
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+
+
+class SendOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class VerifyOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    otp_code = serializers.CharField(write_only=True)
+
+
+class UserConsentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserConsent
+        fields = [
+            "terms_accepted",
+            "privacy_accepted",
+            "health_disclaimer_accepted",
+            "accepted_at",
+        ]
+        read_only_fields = ["accepted_at"]
 
 
 # ------------------- Refresh Serializer -------------------
