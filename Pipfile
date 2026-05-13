@@ -15,9 +15,14 @@ django-redis = "*"
 stripe = "*"
 sib-api-v3-sdk = "*"
 pyjokes = "*"
+whitenoise = "*"
+django-cors-headers = "*"
+daphne = "*"
+channels = "*"
+channels-redis = "*"
 
 [dev-packages]
 
 [requires]
 python_version = "3.13"
-python_full_version = "3.13.5"
+python_full_version = "3.13"

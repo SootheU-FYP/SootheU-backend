@@ -49,6 +49,8 @@ class AppointmentService:
         # Calculate the end time of the appointment based on the slot's start time and duration
         slot_end_time = slot.start_time + timedelta(minutes=slot.duration)
 
+        #get fee from therapist profile
+        appointment_fee = slot.therapist.session_charge
         # Create the appointment with the reserved status and set the expiration time
         appointment = Appointment.objects.create(
             client=client,
@@ -57,7 +59,8 @@ class AppointmentService:
             scheduled_start=slot.start_time,
             scheduled_end=slot_end_time,
             status=Appointment.AppointmentStatus.RESERVED,
-            expires_at=timezone.now() + timedelta(minutes=RESERVATION_TIMEOUT_MINUTES)
+            expires_at=timezone.now() + timedelta(minutes=RESERVATION_TIMEOUT_MINUTES),
+            fee=appointment_fee
         )
 
         # Mark the slot as booked

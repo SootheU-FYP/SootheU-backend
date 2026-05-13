@@ -1,9 +1,21 @@
 from django.urls import path
 
-from .views import MyTherapistProfileView
-
+from .views import (
+    MyTherapistProfileView,
+    TherapistCertificateView,
+    TherapistAchievementView,
+    TherapistEducationView,
+    TherapistSpecialityView,
+    TherapistLanguageView
+)
 
 urlpatterns = [
     path("me/", MyTherapistProfileView.as_view(), name="therapist-profile-me"),
+
+    path("certificates/", TherapistCertificateView.as_view(), name="therapist-certificate"),
+    path("achievements/", TherapistAchievementView.as_view(), name="therapist-achievement"),
+    path("educations/", TherapistEducationView.as_view(), name="therapist-education"),
+    path("specialities/", TherapistSpecialityView.as_view(), name="therapist-speciality"),
+    path("languages/", TherapistLanguageView.as_view(), name="therapist-language"),
 ]
 
