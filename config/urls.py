@@ -48,4 +48,9 @@ urlpatterns = [
     path("api/coping-mechanisms/", include("features.coping_mechanisms.urls")),
     path("api/mood-trackers/", include("features.mood_trackers.urls")),
     path("api/appointment-sessions/", include("features.appointment_sessions.urls")),
+    path("api/intake-forms/", include("features.intake_forms.urls")),
+    path("api/support/", include("features.support_center.urls")),
+    path("api/", include("features.mood_boosters.urls")),
+    path("api/", include("features.reviews.urls")),
+    path("api/admin/", include("features.admin_portal.urls")),
 ]

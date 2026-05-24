@@ -1,0 +1,2332 @@
+{
+  "info": {
+    "name": "SootheU Backend - Complete API Tests",
+    "description": "Comprehensive Postman collection for SootheU API with all endpoints for user and therapist flows",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication & Registration",
+      "item": [
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/otp/send/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "otp",
+                "send",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{test_user_email}}\"}"
+            }
+          }
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/otp/verify/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "otp",
+                "verify",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{test_user_email}}\", \"otp_code\": \"123456\"}"
+            }
+          }
+        },
+        {
+          "name": "Register Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{test_user_email}}\", \"name\": \"Test Client\", \"password\": \"TestPass123!\", \"role\": \"CLIENT\", \"otp_code\": \"123456\"}"
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.environment.set('access_token', pm.response.json().tokens.access);"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Register Therapist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "register",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{therapist_email}}\", \"name\": \"Test Therapist\", \"password\": \"TherapistPass123!\", \"role\": \"THERAPIST\", \"otp_code\": \"123456\"}"
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.environment.set('therapist_access_token', pm.response.json().tokens.access);"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Login Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "login",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{test_user_email}}\", \"password\": \"TestPass123!\"}"
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.environment.set('access_token', pm.response.json().tokens.access);"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Login Therapist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "login",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{therapist_email}}\", \"password\": \"TherapistPass123!\"}"
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.environment.set('therapist_access_token', pm.response.json().tokens.access);"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/refresh/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "refresh",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refresh\": \"{{refresh_token}}\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Consent Policies",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/user/consent/policies/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "consent",
+                "policies",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Consent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/consent/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "consent",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"terms_accepted\": true, \"privacy_accepted\": true, \"health_disclaimer_accepted\": true}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1.5 Admin Portal",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "login",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@sootheu.com\", \"password\": \"Admin123!\"}"
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.environment.set('admin_access_token', pm.response.json().tokens.access);"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Pending Therapists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/therapists/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "therapists",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Therapist Decision (Approve/Reject)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/therapists/{{therapist_id}}/decision/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "therapists",
+                "{{therapist_id}}",
+                "decision",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\": \"approve\"}"
+            }
+          }
+        },
+        {
+          "name": "Reject Therapist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/therapists/{{therapist_id}}/decision/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "therapists",
+                "{{therapist_id}}",
+                "decision",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\": \"reject\", \"reason\": \"Missing credentials\"}"
+            }
+          }
+        },
+        {
+          "name": "List Feedback",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/feedback/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "feedback",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Feedback Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/feedback/{{feedback_id}}/update_status/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "feedback",
+                "{{feedback_id}}",
+                "update_status",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"in_progress\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Client Dashboard & Profile",
+      "item": [
+        {
+          "name": "Get User Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/dashboard/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "dashboard",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Intake Forms & Onboarding",
+      "item": [
+        {
+          "name": "Submit Onboarding Questionnaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/intake-forms/onboarding/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "intake-forms",
+                "onboarding",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reasons\": [\"Managing anxiety\"], \"sleep_quality\": \"fair\", \"support_types\": [\"AI-powered emotional support\"], \"therapy_experience\": \"new\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Mood Trackers",
+      "item": [
+        {
+          "name": "Create Emotion Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/mood-trackers/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "mood-trackers",
+                "add",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"emotion\": \"happy\", \"mood_bucket\": \"positive\", \"intensity\": 8, \"note\": \"Feeling good today\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Mood Counts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/mood-trackers/counts/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "mood-trackers",
+                "counts",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mood Chart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/mood-trackers/chart/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "mood-trackers",
+                "chart",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Emotion Notes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/mood-trackers/notes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "mood-trackers",
+                "notes",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Mood Boosters (Jokes)",
+      "item": [
+        {
+          "name": "Get All Jokes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jokes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jokes",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Random Joke",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jokes/random/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jokes",
+                "random",
+                ""
+              ]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.environment.set('joke_id', pm.response.json().id);"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Joke Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jokes/categories/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jokes",
+                "categories",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save Joke",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jokes/{{joke_id}}/save/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jokes",
+                "{{joke_id}}",
+                "save",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Saved Jokes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jokes/saved/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jokes",
+                "saved",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unsave Joke",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/jokes/{{joke_id}}/unsave/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "jokes",
+                "{{joke_id}}",
+                "unsave",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Coping Mechanisms",
+      "item": [
+        {
+          "name": "Get All Coping Mechanisms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/coping-mechanisms/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "coping-mechanisms",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Appointments (Client)",
+      "item": [
+        {
+          "name": "Reserve Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/reserve/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "reserve",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"therapist_id\": 1, \"slot_id\": 1}"
+            }
+          }
+        },
+        {
+          "name": "Get Appointments List",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/?status=SCHEDULED",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SCHEDULED"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Appointment Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/{{appointment_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointment_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Appointment Intake",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/{{appointment_id}}/intake/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointment_id}}",
+                "intake",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"additional_notes\": \"I have been experiencing high stress\"}"
+            }
+          }
+        },
+        {
+          "name": "Propose Reschedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/{{appointment_id}}/reschedule/propose/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointment_id}}",
+                "reschedule",
+                "propose",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"proposed_start\": \"2026-05-15T10:00:00Z\"}"
+            }
+          }
+        },
+        {
+          "name": "Confirm Reschedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/{{appointment_id}}/reschedule/confirm/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointment_id}}",
+                "reschedule",
+                "confirm",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointments/{{appointment_id}}/cancel/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointment_id}}",
+                "cancel",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\": \"Personal reasons\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Appointment Sessions",
+      "item": [
+        {
+          "name": "Get Session Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointment-sessions/{{session_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointment-sessions",
+                "{{session_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Session Transcript",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointment-sessions/{{session_id}}/transcript/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointment-sessions",
+                "{{session_id}}",
+                "transcript",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Payments & Payment Methods",
+      "item": [
+        {
+          "name": "Create Payment Method",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-methods/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-methods",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"method_type\": \"card\", \"card_token\": \"tok_visa\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Payment Methods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-methods/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-methods",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Payment History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payments/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Notifications",
+      "item": [
+        {
+          "name": "Get All Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{notification_id}}/mark-read/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notification_id}}",
+                "mark-read",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Support Center",
+      "item": [
+        {
+          "name": "Get FAQs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/support/faq/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "faq",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get FAQ Categories",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/support/faq/categories/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "faq",
+                "categories",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/support/feedback/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "feedback",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subject\": \"App Feedback\", \"message\": \"Great app!\", \"feedback_type\": \"general\"}"
+            }
+          }
+        },
+        {
+          "name": "Get My Feedback",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/support/feedback/my_feedback/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "feedback",
+                "my_feedback",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Reviews & Testimonials",
+      "item": [
+        {
+          "name": "Get All Reviews",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reviews/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Review Statistics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reviews/statistics/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "statistics",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Featured Reviews",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reviews/featured/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "featured",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Reviews by Type",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reviews/by_type/?type=client",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "by_type",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "client"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Therapist Profile",
+      "item": [
+        {
+          "name": "Get My Therapist Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/profile/me/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "profile",
+                "me",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Therapist Dashboard",
+      "item": [
+        {
+          "name": "Get Visits Today",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/dashboard/visits-today/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "dashboard",
+                "visits-today",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Patient Statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/dashboard/patient-stats/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "dashboard",
+                "patient-stats",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Revenue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/dashboard/revenue/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "dashboard",
+                "revenue",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Appointments Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/dashboard/appointments-summary/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "dashboard",
+                "appointments-summary",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Therapist Calendar",
+      "item": [
+        {
+          "name": "Get Monthly Calendar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/calendar/month?year=2026&month=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "calendar",
+                "month"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "month",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Date Calendar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/calendar/date/2026-05-10/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "calendar",
+                "date",
+                "2026-05-10",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Therapist Patients",
+      "item": [
+        {
+          "name": "Get Patients List",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/patients/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "patients",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Patient Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/patients/{{patient_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "patients",
+                "{{patient_id}}",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Therapist Messages",
+      "item": [
+        {
+          "name": "Get All Conversations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/messages/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "messages",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Message History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/messages/history/{{client_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "messages",
+                "history",
+                "{{client_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/messages/send/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "messages",
+                "send",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"client_id\": 1, \"message\": \"Hello client\"}"
+            }
+          }
+        },
+        {
+          "name": "Undo Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/messages/undo/{{message_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "messages",
+                "undo",
+                "{{message_id}}",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Therapist Reports",
+      "item": [
+        {
+          "name": "Get Reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/reports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "reports",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Notifications - Custom Endpoints",
+      "item": [
+        {
+          "name": "Mark All Notifications as Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/in-app/mark-all-read/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "in-app",
+                "mark-all-read",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Single Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/in-app/{{notification_id}}/delete/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "in-app",
+                "{{notification_id}}",
+                "delete",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete All Notifications",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/in-app/delete-all/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "in-app",
+                "delete-all",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Support Center - Missing Endpoints",
+      "item": [
+        {
+          "name": "Get FAQ by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/support/faq/{{faq_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "faq",
+                "{{faq_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get User's Feedback",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/support/feedback/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "feedback",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Feedback by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/support/feedback/{{feedback_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "feedback",
+                "{{feedback_id}}",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Coping Mechanisms - CRUD",
+      "item": [
+        {
+          "name": "Create Coping Mechanism",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/coping-mechanisms/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "coping-mechanisms",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Deep Breathing\", \"description\": \"Slow breathing technique\", \"category\": \"breathing\", \"difficulty_level\": \"easy\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Coping Mechanism by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/coping-mechanisms/{{mechanism_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "coping-mechanisms",
+                "{{mechanism_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Coping Mechanism",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/coping-mechanisms/{{mechanism_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "coping-mechanisms",
+                "{{mechanism_id}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"Updated Breathing\", \"description\": \"Updated technique\", \"category\": \"breathing\", \"difficulty_level\": \"medium\"}"
+            }
+          }
+        },
+        {
+          "name": "Delete Coping Mechanism",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/coping-mechanisms/{{mechanism_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "coping-mechanisms",
+                "{{mechanism_id}}",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Payment Methods - Additional",
+      "item": [
+        {
+          "name": "Delete Payment Method",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-methods/{{method_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-methods",
+                "{{method_id}}",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Therapist Profile - Additional",
+      "item": [
+        {
+          "name": "Get Therapist Profile by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/profile/{{therapist_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "profile",
+                "{{therapist_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update My Therapist Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{therapist_access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/profile/me/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "profile",
+                "me",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"session_charge\": 150, \"session_duration\": 60}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "19. Appointment Sessions - Additional",
+      "item": [
+        {
+          "name": "Get Session Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/appointment-sessions/{{session_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "appointment-sessions",
+                "{{session_id}}",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "test_user_email",
+      "value": "client@example.com",
+      "type": "string"
+    },
+    {
+      "key": "therapist_email",
+      "value": "therapist@example.com",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "therapist_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "appointment_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "joke_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "notification_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "patient_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "client_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "message_id",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+}
