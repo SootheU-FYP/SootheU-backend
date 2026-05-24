@@ -96,11 +96,12 @@ class NotificationService:
             notification_type=Notification.NotificationType.IN_APP,
         ).first()
         
+        if not notification:
+            raise NotFound("Notification not found")
+
         if notification.user != user:
             raise PermissionDenied('You do not have permission to delete this notification.')
         
-        if not notification:
-            raise NotFound("Notification not found")
         notification.delete()
 
     @staticmethod
