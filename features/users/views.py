@@ -177,3 +177,13 @@ class RefreshView(APIView):
         return Response({
             "access": result["access"]
         }, status=status.HTTP_200_OK)
+    
+class CurrentUserView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        serializer = UserReadSerializer(request.user)
+
+        return Response(serializer.data)

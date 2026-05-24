@@ -8,6 +8,7 @@ from .views import (
     ConsentView,
     ConsentPolicyView,
     DashboardView,
+    CurrentUserView,
 )
 
 urlpatterns = [
@@ -19,4 +20,5 @@ urlpatterns = [
     path("consent/", ConsentView.as_view(), name="user-consent"),
     path("consent/policies/", ConsentPolicyView.as_view(), name="consent-policies"),
     path("dashboard/", DashboardView.as_view(), name="user-dashboard"),
+    path("auth/me/", CurrentUserView.as_view(), name="current-user"),
 ]
