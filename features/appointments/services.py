@@ -120,8 +120,24 @@ class AppointmentService:
             title=title,
             message=message,
             metadata={
+                "type": "payment",
                 "appointment_id": appointment.id,
                 "payment_id": payment.id
+            },
+        )
+
+        appointment_notification_title = "Appointment Confirmed"
+        appointment_notification_message = (
+            f"Your appointment #{appointment.id} with "
+            f"{appointment.therapist.user.name} is confirmed at {appointment.scheduled_start}."
+        )
+        NotificationService.notify_user(
+            user=appointment.client.user,
+            title=appointment_notification_title,
+            message=appointment_notification_message,
+            metadata={
+                "type": "appointment_success",
+                "appointment_id": appointment.id
             },
         )
 
@@ -139,6 +155,7 @@ class AppointmentService:
             title=therapist_title,
             message=therapist_message,
             metadata={
+                "type": "appointment_scheduled",
                 "appointment_id": appointment.id
             },
         )
@@ -279,14 +296,14 @@ class AppointmentService:
 
         # notify both parties
         title_client = "Appointment Rescheduled"
-        message_client = f"Your appointment #{appointment.id} has been rescheduled to {appointment.scheduled_start}."
+        message_client = f"Your appointment #{appointment.id}  with {appointment.therapist.user.name} has been rescheduled to {appointment.scheduled_start}."
 
-        NotificationService.notify_user(user=appointment.client.user, title=title_client, message=message_client, metadata={"appointment_id": appointment.id})
+        NotificationService.notify_user(user=appointment.client.user, title=title_client, message=message_client, metadata={"type": "appointment_rescheduled", "appointment_id": appointment.id})
 
         title_therapist = "Appointment Rescheduled"
         message_therapist = f"Appointment #{appointment.id} with {appointment.client.user.name} has been rescheduled to {appointment.scheduled_start}."
 
-        NotificationService.notify_user(user=appointment.therapist.user, title=title_therapist, message=message_therapist, metadata={"appointment_id": appointment.id})
+        NotificationService.notify_user(user=appointment.therapist.user, title=title_therapist, message=message_therapist, metadata={"type": "appointment_rescheduled", "appointment_id": appointment.id})
 
         return appointment
     
@@ -324,6 +341,17 @@ class AppointmentService:
         # refund payment
         refund_result = PaymentService.refund_payment_for_appointment(appointment)
 
+        # Notify Client about Refund
+        if refund_result:    
+            NotificationService.notify_user(
+                user=appointment.client.user,
+                title="Payment Refunded",
+                message=f"Your payment for appointment #{appointment.id} has been refunded.",
+                metadata={
+                    "type": "payment",
+                    "appointment_id": appointment.id
+                },
+            )
         # mark appointment canceled and free slot
         appointment.status = Appointment.AppointmentStatus.CANCELLED
         appointment.save(update_fields=["status"])
@@ -343,8 +371,8 @@ class AppointmentService:
         title = "Appointment Cancelled"
         message = f"Appointment #{appointment.id} scheduled at {appointment.scheduled_start} has been cancelled."
 
-        NotificationService.notify_user(user=appointment.client.user, title=title, message=message, metadata={"appointment_id": appointment.id})
-        NotificationService.notify_user(user=appointment.therapist.user, title="Appointment Cancelled", message=f"{appointment.client.user.name} cancelled the appointment {appointment.id}.", metadata={"appointment_id": appointment.id})
+        NotificationService.notify_user(user=appointment.client.user, title=title, message=message, metadata={"type": "appointment_cancelled", "appointment_id": appointment.id})
+        NotificationService.notify_user(user=appointment.therapist.user, title="Appointment Cancelled", message=f"{appointment.client.user.name} cancelled the appointment {appointment.id}.", metadata={"type": "appointment_cancelled", "appointment_id": appointment.id})
 
         return {"appointment_id": appointment.id, "refund": bool(refund_result)}
     
@@ -357,7 +385,7 @@ class AppointmentService:
         title = "Client No-Show"
         message = f"{appointment.client.user.name} did not show up for appointment #{appointment.id} scheduled at {appointment.scheduled_start}."
 
-        NotificationService.notify_user(user=appointment.therapist.user, title=title, message=message, metadata={"appointment_id": appointment.id})
+        NotificationService.notify_user(user=appointment.therapist.user, title=title, message=message, metadata={"type": "appointment_no_show", "appointment_id": appointment.id})
 
     def handle_appointment_completion(appointment):
         appointment.status = Appointment.AppointmentStatus.COMPLETED
@@ -367,4 +395,4 @@ class AppointmentService:
         title = "Appointment Completed"
         message = f"Your appointment #{appointment.id} scheduled at {appointment.scheduled_start} has been marked as completed."
 
-        NotificationService.notify_user(user=appointment.client.user, title=title, message=message, metadata={"appointment_id": appointment.id})
+        NotificationService.notify_user(user=appointment.client.user, title=title, message=message, metadata={"type": "appointment_completed", "appointment_id": appointment.id})
