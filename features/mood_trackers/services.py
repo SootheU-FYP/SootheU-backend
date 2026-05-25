@@ -70,7 +70,7 @@ class EmotionService:
             trunc = TruncDay
         elif period == "monthly":
             start = now - timedelta(days=30)
-            trunc = TruncWeek
+            trunc = TruncDay
         elif period == "yearly":
             start = now - timedelta(days=365)
             trunc = TruncMonth
@@ -86,6 +86,9 @@ class EmotionService:
         intensity = data.get("intensity", 3)
         source = data.get("source", EmotionRecord.Source.MANUAL)
         note = data.get("note")
+        detected_at = data.get("detected_at")
+        if not detected_at:
+            detected_at = timezone.now()
 
         if emotion not in EMOTION_TO_BUCKET:
             raise ValidationError({"emotion": "Invalid emotion."})
@@ -106,6 +109,7 @@ class EmotionService:
             intensity=intensity,
             source=source,
             note=note,
+            detected_at=detected_at,
         )
     
     # --------------- Get Mood count over a specific period ------------------
@@ -193,9 +197,9 @@ class EmotionService:
             if period == "weekly":
                 label = period_start.strftime("%a")
             elif period == "monthly":
-                label = period_start.strftime("%d %b")
+                label = period_start.strftime("%d")
             else:
-                label = period_start.strftime("%b %Y")
+                label = period_start.strftime("%b")
 
             points.append({
                 "label": label,

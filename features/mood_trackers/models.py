@@ -53,7 +53,7 @@ class EmotionRecord(models.Model):
 
     note = models.TextField(blank=True, null=True)
 
-    detected_at = models.DateTimeField(auto_now_add=True)
+    detected_at = models.DateTimeField()
 
     class Meta:
         indexes = [

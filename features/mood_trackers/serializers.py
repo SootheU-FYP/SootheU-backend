@@ -5,7 +5,7 @@ from .models import EmotionRecord
 class EmotionRecordSerializer(serializers.ModelSerializer):
     client = serializers.PrimaryKeyRelatedField(read_only=True)
     mood_bucket = serializers.CharField(read_only=True)
-    detected_at = serializers.DateTimeField(read_only=True)
+    detected_at = serializers.DateTimeField(required=False, allow_null=True)
 
     class Meta:
         model = EmotionRecord
