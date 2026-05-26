@@ -163,12 +163,24 @@ class AppointmentService:
     ''' Appointment Details '''
     @staticmethod
     def get_appointment_details(*, user, appointment_id):
-        appointment = Appointment.objects.get(id=appointment_id)
+        appointment = Appointment.objects.select_related(
+            "therapist",
+            "therapist__user",
+            "appointment_session",
+            "slot",
+        ).prefetch_related(
+            "therapist__specialities"
+        ).get(id=appointment_id)
 
         if user.role == User.Role.CLIENT and user != appointment.client.user:
-            raise PermissionDenied("Clients can only view their own appointments.")
+            raise PermissionDenied(
+                "Clients can only view their own appointments."
+            )
+
         elif user.role == User.Role.THERAPIST and user != appointment.therapist.user:
-            raise PermissionDenied("Therapists can only view their own appointments.")
+            raise PermissionDenied(
+                "Therapists can only view their own appointments."
+            )
 
         return appointment
     
