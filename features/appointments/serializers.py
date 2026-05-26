@@ -6,8 +6,8 @@ from features.payments.models import Payment
 from features.payments.serializers import PaymentSerializer
 
 class ReserveAppointmentSerializer(serializers.Serializer):
-    therapist_id = serializers.UUIDField()
-    slot_id = serializers.UUIDField()
+    therapist_id = serializers.IntegerField()
+    slot_id = serializers.IntegerField()
 
 
 class AppointmentSerializer(serializers.ModelSerializer):
@@ -87,10 +87,10 @@ class AppointmentListSerializer(serializers.ModelSerializer):
 
 
 class RescheduleProposeSerializer(serializers.Serializer):
-    new_slot_id = serializers.UUIDField()
+    new_slot_id = serializers.IntegerField()
 
 class RescheduleConfirmSerializer(serializers.Serializer):
-    change_request_id = serializers.UUIDField()
+    change_request_id = serializers.IntegerField()
     reason = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     details = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
