@@ -2,7 +2,7 @@ from django.utils import timezone
 from datetime import timedelta
 from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError, NotFound
-from features.appointments.models import Appointment, ChangeRequest
+from features.appointments.models import Appointment, ChangeRequest, ChangeMode
 from features.intake_forms.services import IntakeFormService
 from features.slots.models import Slot
 from features.users.models import User
@@ -163,12 +163,24 @@ class AppointmentService:
     ''' Appointment Details '''
     @staticmethod
     def get_appointment_details(*, user, appointment_id):
-        appointment = Appointment.objects.get(id=appointment_id)
+        appointment = Appointment.objects.select_related(
+            "therapist",
+            "therapist__user",
+            "appointment_session",
+            "slot",
+        ).prefetch_related(
+            "therapist__specialities"
+        ).get(id=appointment_id)
 
         if user.role == User.Role.CLIENT and user != appointment.client.user:
-            raise PermissionDenied("Clients can only view their own appointments.")
+            raise PermissionDenied(
+                "Clients can only view their own appointments."
+            )
+
         elif user.role == User.Role.THERAPIST and user != appointment.therapist.user:
-            raise PermissionDenied("Therapists can only view their own appointments.")
+            raise PermissionDenied(
+                "Therapists can only view their own appointments."
+            )
 
         return appointment
     
@@ -235,7 +247,7 @@ class AppointmentService:
 
     @staticmethod
     @transaction.atomic
-    def confirm_reschedule(*, user, appointment_id, change_request_id, reason=None, details=None):
+    def confirm_reschedule(*, user, appointment_id, reason=None, details=None):
         # Lock appointment & find change request
         try:
             appointment = Appointment.objects.select_for_update().get(id=appointment_id)
@@ -246,7 +258,11 @@ class AppointmentService:
             raise ValidationError("Only scheduled appointments can be rescheduled.")    
         
         try:
-            appointment_change_request = ChangeRequest.objects.select_for_update().get(id=change_request_id)
+            appointment_change_request = ChangeRequest.objects.select_for_update().get(
+                appointment_id=appointment_id,
+                mode=ChangeMode.RESCHEDULE,
+                status="PENDING",
+            )
         except ChangeRequest.DoesNotExist:
             raise NotFound("Change request not found.")
 

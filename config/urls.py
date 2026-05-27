@@ -53,4 +53,5 @@ urlpatterns = [
     path("api/", include("features.mood_boosters.urls")),
     path("api/", include("features.reviews.urls")),
     path("api/admin/", include("features.admin_portal.urls")),
+    path("api/slots/", include("features.slots.urls")),
 ]

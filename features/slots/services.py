@@ -5,6 +5,9 @@ from django.utils import timezone
 from django.db.models.functions import Cast
 from django.db.models import DurationField
 from .models import Slot
+from features.therapists.models import TherapistProfile
+from features.appointments.models import Appointment
+from django.shortcuts import get_object_or_404
 
 class SlotService:
 
@@ -37,4 +40,25 @@ class SlotService:
     
     @staticmethod
     def get_available_slots(therapist):
-        return Slot.objects.filter(therapist=therapist, is_booked=False, start_time__gte=timezone.now()).order_by('start_time')
+        return (
+            Slot.objects
+            .filter(
+                therapist=therapist,
+                is_booked=False,
+                start_time__gte=timezone.now()
+            )
+            .order_by("start_time")
+        )
+
+    @staticmethod
+    def get_available_slots_by_therapist_id(therapist_id):
+        therapist = get_object_or_404(TherapistProfile, id=therapist_id)
+        return SlotService.get_available_slots(therapist)
+
+    @staticmethod
+    def get_available_slots_by_appointment_id(appointment_id):
+        appointment = get_object_or_404(
+            Appointment.objects.select_related("therapist"),
+            id=appointment_id
+        )
+        return SlotService.get_available_slots(appointment.therapist)

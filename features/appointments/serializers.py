@@ -1,43 +1,64 @@
 from rest_framework import serializers
-from .models import Appointment
+from .models import Appointment, ChangeRequest
 from features.slots.serializers import SlotSerializer
 from features.intake_forms.serializers import IntakeFormSerializer
 from features.payments.models import Payment
 from features.payments.serializers import PaymentSerializer
 
 class ReserveAppointmentSerializer(serializers.Serializer):
-    therapist_id = serializers.UUIDField()
-    slot_id = serializers.UUIDField()
+    therapist_id = serializers.IntegerField()
+    slot_id = serializers.IntegerField()
 
 
 class AppointmentSerializer(serializers.ModelSerializer):
     slot = SlotSerializer(read_only=True)
-    intake_form = IntakeFormSerializer(read_only=True)  # OneToOneField, will be None if not submitted
+    intake_form = IntakeFormSerializer(read_only=True)
     latest_payment = serializers.SerializerMethodField()
+
+    therapist_name = serializers.SerializerMethodField()
+    therapist_specialities = serializers.SerializerMethodField()
+    appointment_session_id = serializers.SerializerMethodField()
+
+    change_requests = serializers.SerializerMethodField()
+
 
     class Meta:
         model = Appointment
-        #fields = "__all__"
-        exclude = ("created_at", "updated_at", "client") 
-        read_only_fields = (
-            "id",
-            "client",
-            "therapist",
-            "slot",
-            "scheduled_start",
-            "scheduled_end",
-            "fee",
-            "status",
-            "expires_at",
-            "created_at",
-            "latest_payment"
-        )
+        exclude = ("created_at", "updated_at", "client")
+
     def get_latest_payment(self, obj):
-        # returns the most recent payment record for this appointment, or None
-        payment = Payment.objects.filter(appointment=obj).order_by("-created_at").first()
+        payment = Payment.objects.filter(
+            appointment=obj
+        ).order_by("-created_at").first()
+
         if not payment:
             return None
+
         return PaymentSerializer(payment).data
+
+    def get_therapist_name(self, obj):
+        return getattr(
+            obj.therapist.user,
+            "name",
+            obj.therapist.user.email
+        )
+
+    def get_therapist_specialities(self, obj):
+        return list(
+            obj.therapist.specialities.values_list(
+                "name",
+                flat=True
+            )
+        )
+
+    def get_appointment_session_id(self, obj):
+        if hasattr(obj, "appointment_session"):
+            return obj.appointment_session.id
+        return None
+    
+    def get_change_requests(self, obj):
+        qs = obj.change_requests.all().order_by("-submitted_at")
+        return ChangeRequestSerializer(qs, many=True).data
     
 
 
@@ -66,13 +87,30 @@ class AppointmentListSerializer(serializers.ModelSerializer):
 
 
 class RescheduleProposeSerializer(serializers.Serializer):
-    new_slot_id = serializers.UUIDField()
+    new_slot_id = serializers.IntegerField()
 
 class RescheduleConfirmSerializer(serializers.Serializer):
-    change_request_id = serializers.UUIDField()
     reason = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     details = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
 class CancelAppointmentSerializer(serializers.Serializer):
     reason = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     details = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+
+
+class ChangeRequestSerializer(serializers.ModelSerializer):
+    proposed_slot = SlotSerializer(read_only=True)
+
+    class Meta:
+        model = ChangeRequest
+        fields = [
+            "id",
+            "mode",
+            "status",
+            "reason",
+            "details",
+            "initiator_type",
+            "submitted_at",
+            "processed_at",
+            "proposed_slot",
+        ]
