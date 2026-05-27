@@ -12,7 +12,8 @@ from .serializers import (
     RescheduleConfirmSerializer,
     CancelAppointmentSerializer,
 )
-
+from features.users.models import User
+from rest_framework.exceptions import PermissionDenied
 ''' Appointment Booking Views'''
 class ReserveAppointmentView(APIView):
     permission_classes = [IsAuthenticated]
@@ -20,6 +21,9 @@ class ReserveAppointmentView(APIView):
     def post(self, request):
         serializer = ReserveAppointmentSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
+        if request.user.role != User.Role.CLIENT:
+            raise PermissionDenied("Only clients can reserve appointments.")
 
         appointment = AppointmentService.reserve_appointment_slot(
             user=request.user,
