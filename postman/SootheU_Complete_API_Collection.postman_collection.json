@@ -90,7 +90,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\": \"{{test_user_email}}\", \"name\": \"Test Client\", \"password\": \"TestPass123!\", \"role\": \"CLIENT\", \"otp_code\": \"123456\"}"
+              "raw": "{\"email\": \"{{test_user_email}}\", \"name\": \"Test Client\", \"password\": \"TestPass123!\", \"role\": \"CLIENT\"}"
             },
             "event": [
               {
@@ -128,7 +128,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\": \"{{therapist_email}}\", \"name\": \"Test Therapist\", \"password\": \"TherapistPass123!\", \"role\": \"THERAPIST\", \"otp_code\": \"123456\"}"
+              "raw": "{\"email\": \"{{therapist_email}}\", \"name\": \"Test Therapist\", \"password\": \"TherapistPass123!\", \"role\": \"THERAPIST\"}"
             },
             "event": [
               {
