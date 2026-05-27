@@ -106,7 +106,6 @@ class RescheduleConfirmView(APIView):
         appointment = AppointmentService.confirm_reschedule(
             user=request.user,
             appointment_id=appointment_id,
-            change_request_id=payload["change_request_id"],
             reason=payload.get("reason"),
             details=payload.get("details")
         )

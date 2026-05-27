@@ -75,14 +75,21 @@ class SessionServices:
     
     @staticmethod
     def reschedule_session_for_appointment(appointment):
+        try:
+            session = AppointmentSession.objects.get(appointment=appointment)
 
-        session = AppointmentSession.objects.create(
-            appointment=appointment,
-            scheduled_start=appointment.scheduled_start,
-            scheduled_end=appointment.scheduled_end
-        )
+            session.scheduled_start = appointment.scheduled_start
+            session.scheduled_end = appointment.scheduled_end
+            session.save(update_fields=["scheduled_start", "scheduled_end"])
 
-        return session
+            return session
+
+        except AppointmentSession.DoesNotExist:
+            return AppointmentSession.objects.create(
+                appointment=appointment,
+                scheduled_start=appointment.scheduled_start,
+                scheduled_end=appointment.scheduled_end,
+            )
     
     @staticmethod
     def cancel_session(session):

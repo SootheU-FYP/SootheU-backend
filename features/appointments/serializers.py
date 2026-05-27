@@ -90,7 +90,6 @@ class RescheduleProposeSerializer(serializers.Serializer):
     new_slot_id = serializers.IntegerField()
 
 class RescheduleConfirmSerializer(serializers.Serializer):
-    change_request_id = serializers.IntegerField()
     reason = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     details = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
