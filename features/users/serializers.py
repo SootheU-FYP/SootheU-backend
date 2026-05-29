@@ -4,7 +4,6 @@ from .models import User, UserConsent
 # ------------------- User Create Serializer -------------------
 class UserCreateSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
-    otp_code = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
@@ -14,7 +13,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
             "name",
             "role",
             "password",
-            "otp_code",
         ]
         read_only_fields = ["id"]
 
@@ -26,7 +24,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        validated_data.pop("otp_code", None)
         return User.objects.create_user(**validated_data)
 
 # ------------------- Login Serializer -------------------

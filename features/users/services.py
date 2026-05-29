@@ -73,13 +73,15 @@ class UserService:
     @staticmethod
     @transaction.atomic
     def register_user(validated_data):
-        otp_code = validated_data.pop("otp_code", None)
         email = validated_data.get("email")
+        if not email:
+            raise ValidationError("Email is required to complete registration.")
 
-        if not otp_code or not email:
-            raise ValidationError("An email OTP code is required to complete registration.")
+        try:
+            EmailOTP.objects.filter(email__iexact=email, is_verified=True).latest("created_at")
+        except EmailOTP.DoesNotExist:
+            raise ValidationError("Email OTP must be verified before registration.")
 
-        UserService.verify_registration_otp(email=email, otp_code=otp_code)
         user = User.objects.create_user(**validated_data)
         user.email_verified = True
         user.save(update_fields=["email_verified"])

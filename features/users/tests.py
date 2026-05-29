@@ -36,7 +36,6 @@ class UserAPITestCase(APITestCase):
             "name": "Client User",
             "password": "TestPassword123",
             "role": "CLIENT",
-            "otp_code": otp.code,
         }
         register_response = self.client.post(self.register_url, register_payload, format="json")
         self.assertEqual(register_response.status_code, 201)
@@ -88,7 +87,6 @@ class UserAPITestCase(APITestCase):
             "name": "Therapist User",
             "password": "TestPassword123",
             "role": "THERAPIST",
-            "otp_code": otp.code,
         }
         register_response = self.client.post(self.register_url, register_payload, format="json")
         self.assertEqual(register_response.status_code, 201)
@@ -128,7 +126,6 @@ class UserAPITestCase(APITestCase):
             "name": "Returning User",
             "password": "TestPassword123",
             "role": "CLIENT",
-            "otp_code": otp.code,
         }
         register_response = self.client.post(self.register_url, register_payload, format="json")
         self.assertEqual(register_response.status_code, 201)
