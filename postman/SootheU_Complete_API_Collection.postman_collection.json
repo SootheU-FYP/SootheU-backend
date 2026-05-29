@@ -1499,6 +1499,55 @@
               ]
             }
           }
+        },
+        {
+          "name": "List Public Therapist Profiles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/profile/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "profile",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "List All Therapist Profiles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/therapist/profile/all/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "therapist",
+                "profile",
+                "all",
+                ""
+              ]
+            }
+          }
         }
       ]
     },
