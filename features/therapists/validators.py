@@ -24,3 +24,21 @@ class IsTherapistAccountHolder(BasePermission):
         return hasattr(user, "therapist_profile")
     
 
+class IsClientAccountHolder(BasePermission):
+    """
+    Client-only permission:
+    - authenticated
+    - role == "client" || "CLIENT"
+    - does NOT have therapist_profile
+    """
+
+    message = "Client account required."
+
+    def has_permission(self, request, view):
+        user = getattr(request, "user", None)
+        if not user or not user.is_authenticated:
+            return False
+        if user.role not in ["client", "CLIENT"]:
+            return False
+        return not hasattr(user, "therapist_profile")  
+
