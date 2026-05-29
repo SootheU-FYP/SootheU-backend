@@ -1,6 +1,6 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .validators import IsTherapistAccountHolder
 from .serializers import TherapistProfileReadSerializer, TherapistProfileUpdateSerializer
@@ -29,6 +29,24 @@ except Exception:  # pragma: no cover
             return func
 
         return decorator
+
+
+class TherapistProfileListView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        profiles = TherapistService.list_public_profiles()
+        serializer = TherapistProfileReadSerializer(profiles, many=True)
+        return Response(serializer.data)
+
+
+class TherapistProfileAllListView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        profiles = TherapistService.list_all_profiles()
+        serializer = TherapistProfileReadSerializer(profiles, many=True)
+        return Response(serializer.data)
 
 
 class MyTherapistProfileView(APIView):

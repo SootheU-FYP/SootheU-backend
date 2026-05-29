@@ -50,6 +50,49 @@ class TherapistProfileTest(APITestCase):
         self.assertEqual(res.data["prof_details"], "Updated bio")
 
 
+class TherapistProfileListTest(APITestCase):
+    def setUp(self):
+        self.user1 = User.objects.create_user(
+            name="Therapist One",
+            email="therapist1@test.com",
+            password="pass123",
+            role="THERAPIST"
+        )
+        self.user2 = User.objects.create_user(
+            name="Therapist Two",
+            email="therapist2@test.com",
+            password="pass123",
+            role="THERAPIST"
+        )
+
+        TherapistProfile.objects.create(user=self.user1, status="active", pmcd_verified=True)
+        TherapistProfile.objects.create(user=self.user2, status="active", pmcd_verified=True)
+        self.user3 = User.objects.create_user(
+            name="Therapist Three",
+            email="therapist3@test.com",
+            password="pass123",
+            role="THERAPIST"
+        )
+        TherapistProfile.objects.create(user=self.user3, status="inactive", pmcd_verified=False)
+
+        self.url = reverse("therapist-profile-list")
+        self.url_all = reverse("therapist-profile-all-list")
+
+    def test_list_public_therapist_profiles(self):
+        res = self.client.get(self.url)
+
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.data), 2)
+        self.assertEqual(res.data[0]["user"]["email"], self.user1.email)
+
+    def test_list_all_therapist_profiles(self):
+        res = self.client.get(self.url_all)
+
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.data), 3)
+        self.assertTrue(any(item["user"]["email"] == self.user3.email for item in res.data))
+
+
 # ---------------- SPECIALITIES TEST ----------------
 class SpecialityTest(APITestCase):
 

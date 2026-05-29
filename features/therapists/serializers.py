@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from .models import (
@@ -8,6 +9,14 @@ from .models import (
     TherapistAchievement,
     TherapistEducation,
 )
+
+User = get_user_model()
+
+
+class TherapistUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "email", "name"]
 
 
 class SpecialitySerializer(serializers.ModelSerializer):
@@ -48,6 +57,7 @@ class TherapistEducationSerializer(serializers.ModelSerializer):
 
 
 class TherapistProfileReadSerializer(serializers.ModelSerializer):
+    user = TherapistUserSerializer(read_only=True)
     specialities = SpecialitySerializer(many=True, read_only=True)
     languages = LanguageSerializer(many=True, read_only=True)
     certificates = TherapistCertificateSerializer(many=True, read_only=True)
@@ -58,6 +68,7 @@ class TherapistProfileReadSerializer(serializers.ModelSerializer):
         model = TherapistProfile
         fields = [
             "id",
+            "user",
             "prof_details",
             "session_charge",
             "session_duration",

@@ -25,6 +25,35 @@ class TherapistService:
             raise NotFound("Therapist profile not found.")
 
     @staticmethod
+    def list_public_profiles():
+        return (
+            TherapistProfile.objects.select_related("user")
+            .prefetch_related(
+                "specialities",
+                "languages",
+                "certificates",
+                "achievements",
+                "educations",
+            )
+            .filter(status=TherapistProfile.Status.ACTIVE, pmcd_verified=True)
+            .order_by("created_at")
+        )
+
+    @staticmethod
+    def list_all_profiles():
+        return (
+            TherapistProfile.objects.select_related("user")
+            .prefetch_related(
+                "specialities",
+                "languages",
+                "certificates",
+                "achievements",
+                "educations",
+            )
+            .order_by("created_at")
+        )
+
+    @staticmethod
     @transaction.atomic
     def update_profile(*, therapist: TherapistProfile, data: dict) -> TherapistProfile:
         speciality_ids = data.pop("speciality_ids", None)

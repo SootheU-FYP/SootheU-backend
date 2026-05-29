@@ -1,15 +1,19 @@
 from django.urls import path
 
 from .views import (
+    TherapistProfileListView,
+    TherapistProfileAllListView,
     MyTherapistProfileView,
     TherapistCertificateView,
     TherapistAchievementView,
     TherapistEducationView,
     TherapistSpecialityView,
-    TherapistLanguageView
+    TherapistLanguageView,
 )
 
 urlpatterns = [
+    path("", TherapistProfileListView.as_view(), name="therapist-profile-list"),
+    path("all/", TherapistProfileAllListView.as_view(), name="therapist-profile-all-list"),
     path("me/", MyTherapistProfileView.as_view(), name="therapist-profile-me"),
 
     path("certificates/", TherapistCertificateView.as_view(), name="therapist-certificate"),
