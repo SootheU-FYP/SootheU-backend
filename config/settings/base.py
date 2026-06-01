@@ -63,6 +63,7 @@ INSTALLED_APPS = [
      'features.therapist_reports',
      'features.therapist_messages',
      'features.admin_portal',
+     'features.chatbot',
 ]
 
 MIDDLEWARE = [
