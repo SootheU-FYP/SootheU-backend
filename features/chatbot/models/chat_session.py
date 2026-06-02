@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.db import models
 from features.clients.models import Client
 import uuid

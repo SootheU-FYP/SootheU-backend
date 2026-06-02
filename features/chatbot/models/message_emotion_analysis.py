@@ -33,6 +33,11 @@ class MessageEmotionAnalysis(models.Model):
         default=1
     )
 
+    emotion_scores = models.JSONField(
+        null=True,
+        blank=True
+    )
+    
     crisis_detected = models.BooleanField(
         default=False
     )
