@@ -225,3 +225,14 @@ REST_FRAMEWORK_PARSERS = [
     "rest_framework.parsers.FormParser",
 ]
  
+ # Channels configuration for WebSocket
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",  # For development
+        # For production with Redis, use:
+        # "BACKEND": "channels_redis.core.RedisChannelLayer",
+        # "CONFIG": {
+        #     "hosts": [REDIS_URL],
+        # },
+    },
+}
