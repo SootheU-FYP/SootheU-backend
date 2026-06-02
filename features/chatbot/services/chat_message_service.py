@@ -20,3 +20,11 @@ class ChatMessageService:
             sender=ChatMessage.SenderType.ASSISTANT,
             content=content
         )
+    
+    @staticmethod
+    def get_session_messages(*, session):
+        return ChatMessage.objects.filter(
+            session=session
+        ).select_related(
+            "emotion_analysis"
+        ).order_by("created_at")
