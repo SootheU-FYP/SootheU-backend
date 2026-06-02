@@ -33,12 +33,6 @@ class MessageEmotionAnalysis(models.Model):
         default=1
     )
 
-    avatar_expression = models.CharField(
-        max_length=50,
-        blank=True,
-        null=True
-    )
-
     crisis_detected = models.BooleanField(
         default=False
     )

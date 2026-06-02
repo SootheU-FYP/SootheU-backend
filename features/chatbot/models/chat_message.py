@@ -6,7 +6,7 @@ import uuid
 class ChatMessage(models.Model):
 
     class SenderType(models.TextChoices):
-        USER = "user", "User"
+        CLIENT = "client", "Client"
         ASSISTANT = "assistant", "Assistant"
 
     id = models.UUIDField(
