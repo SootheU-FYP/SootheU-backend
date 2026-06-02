@@ -36,7 +36,7 @@ class ChatOrchestrator:
 
         MessageEmotionAnalysis.objects.create(
             message=client_message,
-            detected_emotion=emotion_result["emotion"],
+            detected_emotion=emotion_result["detected_emotion"],
             mood_bucket=emotion_result["mood_bucket"],
             confidence_score=emotion_result["confidence_score"],
             intensity=emotion_result["intensity"],
@@ -45,7 +45,7 @@ class ChatOrchestrator:
             emotion_scores=emotion_result["emotion_scores"]
         )
 
-        session.latest_emotion = emotion_result["emotion"]
+        session.latest_emotion = emotion_result["detected_emotion"]
         session.last_message_at = timezone.now()
         session.save()
 
