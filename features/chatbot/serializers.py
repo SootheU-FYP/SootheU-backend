@@ -3,8 +3,25 @@ from features.chatbot.models.chat_session import ChatSession
 from features.chatbot.models.chat_message import ChatMessage
 
 class ChatSerializer(serializers.Serializer):
-    session_id = serializers.UUIDField(required=False)
+    session_id = serializers.UUIDField(required=False, allow_null=True)
     message = serializers.CharField()
+
+class MessageMiniSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    content = serializers.CharField()
+
+class AnalysisSerializer(serializers.Serializer):
+    detected_emotion = serializers.CharField()
+    mood_bucket = serializers.CharField()
+    confidence_score = serializers.FloatField()
+    intensity = serializers.IntegerField()
+    crisis_detected = serializers.BooleanField()
+
+class ChatResponseSerializer(serializers.Serializer):
+    session_id = serializers.UUIDField()
+    user_message = MessageMiniSerializer()
+    assistant_message = MessageMiniSerializer()
+    analysis = AnalysisSerializer()
 
 
 class ChatSessionListSerializer(serializers.ModelSerializer):

@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
 from features.chatbot.models.chat_session import ChatSession
-from features.chatbot.serializers import ChatSerializer, ChatSessionListSerializer, ChatMessageSerializer
+from features.chatbot.serializers import ChatSerializer, ChatSessionListSerializer, ChatMessageSerializer, ChatResponseSerializer
 from features.chatbot.services.chat_orchestrator import ChatOrchestrator
 from features.chatbot.services.chat_session_service import ChatSessionService
 from features.chatbot.services.chat_message_service import ChatMessageService
@@ -20,7 +20,9 @@ class ChatAPIView(APIView):
             message=serializer.validated_data["message"],
             session_id=serializer.validated_data.get("session_id"),
         )
-        return Response(result)
+        response_serializer = ChatResponseSerializer(result)
+
+        return Response(response_serializer.data)
     
     
 class ChatSessionListAPIView(APIView):
