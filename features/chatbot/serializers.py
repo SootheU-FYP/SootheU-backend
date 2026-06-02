@@ -2,13 +2,10 @@ from rest_framework import serializers
 from features.chatbot.models.chat_session import ChatSession
 from features.chatbot.models.chat_message import ChatMessage
 
-class AnalyzeMessageSerializer(serializers.Serializer):
+class ChatSerializer(serializers.Serializer):
     session_id = serializers.UUIDField(required=False)
     message = serializers.CharField()
 
-class GenerateResponseSerializer(serializers.Serializer):
-    session_id = serializers.UUIDField()
-    message_id = serializers.UUIDField()
 
 class ChatSessionListSerializer(serializers.ModelSerializer):
     class Meta:

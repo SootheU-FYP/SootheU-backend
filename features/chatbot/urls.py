@@ -1,15 +1,13 @@
 from django.urls import path
 
 from .views import (
-    AnalyzeMessageAPIView,
-    GenerateResponseAPIView,
+    ChatAPIView,
     ChatSessionListAPIView,
     ChatSessionDetailAPIView
 )
 
 urlpatterns = [
-    path("analyze-message/", AnalyzeMessageAPIView.as_view(), name="analyze-message"),
-    path("generate-response/", GenerateResponseAPIView.as_view(), name="generate-response"),
+    path("chat/", ChatAPIView.as_view(), name="chat"),
     path("sessions/", ChatSessionListAPIView.as_view(), name="chat-sessions"),
     path("sessions/<uuid:session_id>/", ChatSessionDetailAPIView.as_view(), name="chat-session-detail")
 ]
