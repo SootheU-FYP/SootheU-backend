@@ -16,3 +16,10 @@ class ChatSessionService:
         return ChatSession.objects.create(
             client=client
         )
+    
+    @staticmethod
+    def list_sessions(*, client):
+        return ChatSession.objects.filter(
+            client=client,
+            is_active=True
+        ).order_by("-updated_at")

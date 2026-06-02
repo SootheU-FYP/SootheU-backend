@@ -2,9 +2,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
-from features.chatbot.serializers import AnalyzeMessageSerializer, GenerateResponseSerializer
+from features.chatbot.serializers import AnalyzeMessageSerializer, GenerateResponseSerializer, ChatSessionListSerializer
 from features.chatbot.services.chat_orchestrator import ChatOrchestrator
-
+from features.chatbot.services.chat_session_service import ChatSessionService
 
 class AnalyzeMessageAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -34,3 +34,16 @@ class GenerateResponseAPIView(APIView):
             message_id=serializer.validated_data["message_id"],
         )
         return Response(result)
+    
+class ChatSessionListAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+
+        sessions = ChatSessionService.list_sessions(
+            client=request.user.client_profile
+        )
+
+        serializer = ChatSessionListSerializer(sessions, many=True)
+
+        return Response(serializer.data)
