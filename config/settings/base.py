@@ -211,5 +211,6 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default="noreply@localhost")
 
 # AI settings
 HUGGINGFACE_API_TOKEN = env(
-    "HUGGINGFACE_API_TOKEN"
+    'HUGGINGFACE_API_TOKEN',
+    default=''
 )
