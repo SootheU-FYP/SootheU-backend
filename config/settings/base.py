@@ -63,6 +63,7 @@ INSTALLED_APPS = [
      'features.therapist_reports',
      'features.therapist_messages',
      'features.admin_portal',
+     'features.chatbot',
 ]
 
 MIDDLEWARE = [
@@ -153,7 +154,7 @@ AUTHENTICATION_BACKENDS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Karachi'
 
 USE_I18N = True
 
@@ -207,3 +208,8 @@ STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default='')
 
 BREVO_API_KEY = env('BREVO_API_KEY', default='')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default="noreply@localhost")
+
+# AI settings
+HUGGINGFACE_API_TOKEN = env(
+    "HUGGINGFACE_API_TOKEN"
+)
