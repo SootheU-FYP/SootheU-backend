@@ -32,6 +32,10 @@ class ChatOrchestrator:
             content=message
         )
 
+        if not session.title:
+            session.title = message[:50]
+            session.save(update_fields=["title"])
+
         # 3. AI: Emotion + Crisis (parallel logic conceptually)
         emotion = EmotionService.detect(message)
         crisis = CrisisService.detect(message)

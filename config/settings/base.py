@@ -154,7 +154,7 @@ AUTHENTICATION_BACKENDS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Karachi'
 
 USE_I18N = True
 
@@ -211,5 +211,6 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default="noreply@localhost")
 
 # AI settings
 HUGGINGFACE_API_TOKEN = env(
-    "HUGGINGFACE_API_TOKEN"
+    'HUGGINGFACE_API_TOKEN',
+    default=''
 )
