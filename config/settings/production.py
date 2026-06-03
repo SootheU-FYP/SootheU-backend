@@ -12,7 +12,7 @@ if SECRET_KEY == "unsafe-development-secret-key":
 
 # Hosts & CORS
 
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
 
 CORS_ALLOW_ALL_ORIGINS = False
 
