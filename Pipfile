@@ -22,6 +22,10 @@ channels = "*"
 channels-redis = "*"
 huggingface-hub = "*"
 requests = "*"
+transformers = "*"
+torch = "*"
+llama-cpp-python = "*"
+sentencepiece = "*"
 
 [dev-packages]
 

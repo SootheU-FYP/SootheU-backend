@@ -1359,7 +1359,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"subject\": \"App Feedback\", \"message\": \"Great app!\", \"feedback_type\": \"general\"}"
+              "raw": "{\"name\": \"Test User\", \"email\": \"testuser@example.com\", \"subject\": \"App Feedback\", \"message\": \"Great app!\", \"feedback_type\": \"feedback\"}"
             }
           }
         },
@@ -2302,6 +2302,102 @@
               "path": [
                 "api",
                 "appointment-sessions",
+                "{{session_id}}",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Chatbot",
+      "item": [
+        {
+          "name": "Send Chat Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chatbot/chat/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chatbot",
+                "chat",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\": \"Hi, I need support.\", \"session_id\": \"{{chat_session_id}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.environment.set('chat_session_id', pm.response.json().session_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Chat Sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chatbot/sessions/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chatbot",
+                "sessions",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Chat Session Messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/chatbot/sessions/{{session_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "chatbot",
+                "sessions",
                 "{{session_id}}",
                 ""
               ]

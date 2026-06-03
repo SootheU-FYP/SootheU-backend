@@ -60,12 +60,28 @@ class ChatOrchestrator:
             },
         )
 
-        # 6. CBT response generation (now SAME FLOW)
+        # 6. Get conversation history for context (last 10 messages before current)
+        previous_messages = ChatMessageService.get_session_messages(session=session).exclude(
+            id=user_msg.id
+        ).order_by("-created_at")[:10]
+        
+        # Format as list of dicts for CBT service
+        conversation_history = [
+            {
+                "sender": msg.sender,
+                "content": msg.content,
+                "created_at": msg.created_at.isoformat()
+            }
+            for msg in reversed(previous_messages)
+        ]
+
+        # 7. CBT response generation with conversation history
         response_text = CBTResponseService.generate(
             message_text=message,
             detected_emotion=emotion["detected_emotion"],
             mood_bucket=emotion["mood_bucket"],
             crisis_detected=crisis["crisis_detected"],
+            conversation_history=conversation_history,
         )
 
         assistant_msg = ChatMessageService.create_assistant_message(
@@ -73,12 +89,12 @@ class ChatOrchestrator:
             content=response_text
         )
 
-        # 7. Session update
+        # 8. Session update
         session.latest_emotion = emotion["detected_emotion"]
         session.last_message_at = timezone.now()
         session.save(update_fields=["latest_emotion", "last_message_at", "updated_at"])
 
-        # 8. Single response payload
+        # 9. Single response payload
         return {
             "session_id": str(session.id),
 
