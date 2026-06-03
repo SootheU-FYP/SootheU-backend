@@ -9,7 +9,7 @@ if SECRET_KEY == "unsafe-development-secret-key":
     raise Exception("Production SECRET_KEY missing")
 
 ALLOWED_HOSTS = [
-    "your-backend.onrender.com",
+    "sootheu-backend-dev-latest.onrender.com",
 ]
 
 CORS_ALLOWED_ORIGINS = [
