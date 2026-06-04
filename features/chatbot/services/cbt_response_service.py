@@ -1,15 +1,6 @@
-from transformers import AutoTokenizer, AutoModelForCausalLM
 import logging
-import torch
-from dotenv import load_dotenv
-import os
 
 logger = logging.getLogger(__name__)
-
-# Load .env file and get token
-load_dotenv()
-HUGGINGFACE_API_TOKEN = os.getenv('HUGGINGFACE_API_TOKEN')
-
 
 class CBTResponseService:
     """
@@ -21,6 +12,9 @@ class CBTResponseService:
     LLAMA_MODEL_ID = "meta-llama/Llama-2-7b-chat-hf"  # or use quantized version
     _model = None
     _tokenizer = None
+    
+    # Hardcoded Hugging Face token
+    HUGGINGFACE_API_TOKEN = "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"
     
     CRISIS_RESPONSE = (
         "I'm really concerned about your safety right now. "
@@ -47,18 +41,22 @@ If the user expresses crisis thoughts, prioritize safety first."""
         """Lazy load the Llama model and tokenizer."""
         if CBTResponseService._model is None or CBTResponseService._tokenizer is None:
             try:
+                # Import here to avoid loading torch/transformers during Django initialization
+                from transformers import AutoTokenizer, AutoModelForCausalLM
+                import torch
+                
                 device = "cuda" if torch.cuda.is_available() else "cpu"
                 
                 CBTResponseService._tokenizer = AutoTokenizer.from_pretrained(
                     CBTResponseService.LLAMA_MODEL_ID,
                     trust_remote_code=True,
-                    use_auth_token=HUGGINGFACE_API_TOKEN,
+                    token=CBTResponseService.HUGGINGFACE_API_TOKEN,
                 )
                 
                 CBTResponseService._model = AutoModelForCausalLM.from_pretrained(
                     CBTResponseService.LLAMA_MODEL_ID,
                     trust_remote_code=True,
-                    use_auth_token=HUGGINGFACE_API_TOKEN,
+                    token=CBTResponseService.HUGGINGFACE_API_TOKEN,
                     dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
                     device_map="auto" if torch.cuda.is_available() else device,
                 )
@@ -124,6 +122,9 @@ Assistant (keep response to 1-2 sentences max):"""
             # Tokenize
             inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=2048)
             input_ids = inputs["input_ids"].to(model.device)
+            
+            # Import torch here for inference
+            import torch
             
             # Generate
             with torch.no_grad():

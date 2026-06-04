@@ -1,5 +1,4 @@
 from django.conf import settings
-from transformers import pipeline
 import logging
 
 logger = logging.getLogger(__name__)
@@ -25,6 +24,9 @@ class CrisisService:
         """Lazy load the crisis classifier to avoid loading on server start."""
         if CrisisService._classifier is None:
             try:
+                # Import here to avoid loading transformers during Django initialization
+                from transformers import pipeline
+                
                 CrisisService._classifier = pipeline(
                     "text-classification",
                     model=CrisisService.CRISIS_CLASSIFIER_MODEL,
