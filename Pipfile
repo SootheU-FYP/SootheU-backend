@@ -20,6 +20,8 @@ django-cors-headers = "*"
 daphne = "*"
 channels = "*"
 channels-redis = "*"
+huggingface-hub = "*"
+requests = "*"
 
 [dev-packages]
 
