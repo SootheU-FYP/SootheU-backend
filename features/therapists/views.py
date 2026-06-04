@@ -242,7 +242,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework import status
 
-from .validators import IsTherapistAccountHolder
+from .validators import IsTherapistAccountHolder, IsClientAccountHolder
 from .serializers import (
     TherapistProfileReadSerializer,
     TherapistProfileUpdateSerializer,
@@ -268,6 +268,23 @@ except Exception:
         def decorator(func): return func
         return decorator
 
+
+class TherapistProfileListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        profiles = TherapistService.list_public_profiles()
+        serializer = TherapistProfileReadSerializer(profiles, many=True)
+        return Response(serializer.data)
+
+
+class TherapistProfileAllListView(APIView):
+    permission_classes = [IsAuthenticated, IsClientAccountHolder]
+
+    def get(self, request):
+        profiles = TherapistService.list_all_profiles()
+        serializer = TherapistProfileReadSerializer(profiles, many=True)
+        return Response(serializer.data)
 
 class MyTherapistProfileView(APIView):
     permission_classes = [IsAuthenticated, IsTherapistAccountHolder]
