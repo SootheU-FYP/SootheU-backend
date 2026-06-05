@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-
+from features.therapist_messages.urls import therapist_urlpatterns, client_urlpatterns
 urlpatterns = [
     path('django-admin/', admin.site.urls),
     path("api/user/", include("features.users.urls")),
@@ -37,10 +37,13 @@ urlpatterns = [
         "api/therapist/reports/",
         include("features.therapist_reports.urls"),
     ),
-    path(
-        "api/therapist/messages/",
-        include("features.therapist_messages.urls"),
-    ),
+    # path(
+    #     "api/therapist/messages/",
+    #     include("features.therapist_messages.urls"),
+    # ),
+    # path("api/messages/", include("features.therapist_messages.urls")),  # Client-specific URLs
+    path("api/therapist/messages/", include(therapist_urlpatterns)),
+    path("api/messages/", include(client_urlpatterns)),
     path("api/appointments/", include("features.appointments.urls")),
     path("api/notifications/", include("features.notifications.urls")),
     path("api/payments/", include("features.payments.urls")),
@@ -56,3 +59,12 @@ urlpatterns = [
     path("api/slots/", include("features.slots.urls")),
     path("api/chatbot/", include("features.chatbot.urls")),
 ]
+
+
+
+from django.conf import settings
+from django.conf.urls.static import static
+# Serve uploaded media files in development
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+ 

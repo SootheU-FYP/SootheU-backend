@@ -31,6 +31,22 @@ class TherapistMessagingService:
     WS_TOKEN_MAX_AGE_SECONDS = 300
     WS_TOKEN_SALT = "therapist-messages-ws-token"
 
+    # Add this new method inside TherapistMessagingService class
+    @classmethod
+    def _sync_conversations_for_therapist(cls, therapist: TherapistProfile):
+        """Auto-create conversations for all active appointments"""
+        from features.appointments.models import Appointment
+        
+        active_appointments = Appointment.objects.filter(
+            therapist=therapist,
+            status__in=cls.ALLOWED_APPOINTMENT_STATUSES,
+        ).select_related('client__user')
+        
+        for appt in active_appointments:
+            Conversation.objects.get_or_create(
+                therapist=therapist,
+                client=appt.client.user,
+            )
     @staticmethod
     def _resolve_name(user: User) -> str:
         first_name = getattr(user, "first_name", "") or ""
@@ -112,6 +128,7 @@ class TherapistMessagingService:
 
     @classmethod
     def list_conversations(cls, *, therapist: TherapistProfile, current_user: User):
+        cls._sync_conversations_for_therapist(therapist)
         qs = (
             Conversation.objects.filter(therapist=therapist)
             .select_related("client")
