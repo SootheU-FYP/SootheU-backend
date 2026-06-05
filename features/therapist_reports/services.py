@@ -304,8 +304,22 @@ class TherapistReportsService:
         starts.reverse()
         return starts
 
+    # @classmethod
+    # def _period_floor(cls, dt, group_by):
+    #     if group_by == "day":
+    #         return dt.replace(hour=0, minute=0, second=0, microsecond=0)
+    #     if group_by == "week":
+    #         day_start = dt.replace(hour=0, minute=0, second=0, microsecond=0)
+    #         return day_start - timedelta(days=day_start.weekday())
+    #     if group_by == "month":
+    #         return dt.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    #     if group_by == "year":
+    #         return dt.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+    #     raise ValidationError("Unsupported group_by")
     @classmethod
     def _period_floor(cls, dt, group_by):
+        # Convert to local timezone first so periods match DB aggregation
+        dt = timezone.localtime(dt)
         if group_by == "day":
             return dt.replace(hour=0, minute=0, second=0, microsecond=0)
         if group_by == "week":
