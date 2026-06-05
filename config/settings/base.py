@@ -209,6 +209,36 @@ STRIPE_WEBHOOK_SECRET = env('STRIPE_WEBHOOK_SECRET', default='')
 BREVO_API_KEY = env('BREVO_API_KEY', default='')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default="noreply@localhost")
 
+
+
+import os
+from django.conf import settings
+# File uploads — media storage
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+ 
+# WSGI (needed for gunicorn on Render / production)
+WSGI_APPLICATION = "config.wsgi.application"
+ 
+# Tell DRF to accept file uploads
+REST_FRAMEWORK_PARSERS = [
+    "rest_framework.parsers.JSONParser",
+    "rest_framework.parsers.MultiPartParser",
+    "rest_framework.parsers.FormParser",
+]
+ 
+ # Channels configuration for WebSocket
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",  # For development
+        # For production with Redis, use:
+        # "BACKEND": "channels_redis.core.RedisChannelLayer",
+        # "CONFIG": {
+        #     "hosts": [REDIS_URL],
+        # },
+    },
+}
+
 # AI settings
 HUGGINGFACE_API_TOKEN = env(
     'HUGGINGFACE_API_TOKEN',

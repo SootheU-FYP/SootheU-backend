@@ -233,22 +233,28 @@ class TherapistCalendarService:
 
         out = []
 
+        # for appt in qs:
+
+        #     # safest assumption: client is User OR has email
+        #     user = appt.client
+
+        #     full_name = " ".join(
+        #         filter(
+        #             None,
+        #             [
+        #                 getattr(user, "first_name", ""),
+        #                 getattr(user, "last_name", ""),
+        #             ],
+        #         )
+        #     ).strip()
+
+        #     client_name = full_name or getattr(user, "email", "unknown")
         for appt in qs:
 
-            # safest assumption: client is User OR has email
-            user = appt.client
-
-            full_name = " ".join(
-                filter(
-                    None,
-                    [
-                        getattr(user, "first_name", ""),
-                        getattr(user, "last_name", ""),
-                    ],
-                )
-            ).strip()
-
-            client_name = full_name or getattr(user, "email", "unknown")
+            client = appt.client  # This is a Client instance
+            
+            # Client has 'name' field, fallback to user email
+            client_name = client.name or client.user.email
 
             # intake preview
             intake = getattr(appt, "intake_form", None)

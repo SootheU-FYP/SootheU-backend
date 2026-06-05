@@ -1,0 +1,605 @@
+{
+  "info": {
+    "_postman_id": "therapist-slots-api",
+    "name": "SootheU - Therapist Slots Management API",
+    "description": "API collection for testing therapist slot management endpoints - Add, Update, and Delete availability slots",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login as Therapist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"token\", jsonData.access || jsonData.access_token);",
+                  "    pm.environment.set(\"therapist_id\", jsonData.therapist_id || jsonData.user_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"therapist@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Therapist Slots - POST (Create)",
+      "item": [
+        {
+          "name": "Create Single Slot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-15T10:00:00Z\",\n  \"duration\": 45\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "Create a new availability slot for the logged-in therapist.\n\n**Request Body:**\n- `start_time`: DateTime when the slot starts (ISO 8601 format)\n- `duration`: Duration of slot in minutes (45 min = 1 session)\n\n**Response:**\n- Returns the created slot with `id`, `start_time`, `end_time`, `duration`, and `is_booked` status"
+          }
+        },
+        {
+          "name": "Create Slot - Morning Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-20T09:00:00Z\",\n  \"duration\": 45\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "Create a morning session slot (9:00 AM)"
+          }
+        },
+        {
+          "name": "Create Slot - Afternoon Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-20T14:00:00Z\",\n  \"duration\": 60\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "Create an afternoon session slot (2:00 PM)"
+          }
+        },
+        {
+          "name": "Create Slot - Evening Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-20T18:00:00Z\",\n  \"duration\": 45\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "Create an evening session slot (6:00 PM)"
+          }
+        },
+        {
+          "name": "Create Slot - Error: Past Time",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2020-01-01T10:00:00Z\",\n  \"duration\": 45\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "ERROR TEST: Try to create a slot in the past - Should return 400 error"
+          }
+        },
+        {
+          "name": "Create Slot - Error: Invalid Duration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-15T10:00:00Z\",\n  \"duration\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "ERROR TEST: Try to create a slot with invalid (0) duration - Should return 400 error"
+          }
+        },
+        {
+          "name": "Create Slot - Error: Overlap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-15T10:15:00Z\",\n  \"duration\": 45\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "ERROR TEST: Try to create an overlapping slot - Should return 400 error (create the first slot at 10:00 before testing this)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Therapist Slots - GET (Retrieve)",
+      "item": [
+        {
+          "name": "Get All Future Slots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "Retrieve all future availability slots for the logged-in therapist.\n\n**Response:**\n- Array of slot objects with `id`, `start_time`, `end_time`, `duration`, `is_booked`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Therapist Slots - PUT (Update)",
+      "item": [
+        {
+          "name": "Update Slot - Change Time",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-15T11:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/{{slot_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist",
+                "{{slot_id}}"
+              ]
+            },
+            "description": "Update an existing slot's start time.\n\n**URL Parameter:**\n- `slot_id`: ID of the slot to update\n\n**Request Body:**\n- `start_time`: New start time (ISO 8601 format)\n- OR `duration`: New duration in minutes\n\n**Note:** Use partial updates to change only specific fields"
+          }
+        },
+        {
+          "name": "Update Slot - Change Duration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duration\": 60\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/{{slot_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist",
+                "{{slot_id}}"
+              ]
+            },
+            "description": "Update an existing slot's duration.\n\n**Pre-requisite:**\n- Copy a slot ID from the GET response and set it as `slot_id` environment variable"
+          }
+        },
+        {
+          "name": "Update Slot - Change Both Fields",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-18T15:30:00Z\",\n  \"duration\": 50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/{{slot_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist",
+                "{{slot_id}}"
+              ]
+            },
+            "description": "Update both start time and duration of a slot"
+          }
+        },
+        {
+          "name": "Update Slot - Error: Booked Slot",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-06-15T12:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/{{booked_slot_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist",
+                "{{booked_slot_id}}"
+              ]
+            },
+            "description": "ERROR TEST: Try to update a booked slot - Should return 400 error\n\n**Note:** First create a booked slot or use an existing booked slot ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Therapist Slots - DELETE",
+      "item": [
+        {
+          "name": "Delete Slot",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/{{slot_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist",
+                "{{slot_id}}"
+              ]
+            },
+            "description": "Delete an availability slot.\n\n**URL Parameter:**\n- `slot_id`: ID of the slot to delete\n\n**Response:**\n- 204 No Content on success\n\n**Pre-requisite:**\n- Copy a slot ID from the GET response and set it as `slot_id` environment variable"
+          }
+        },
+        {
+          "name": "Delete Slot - Error: Booked Slot",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/{{booked_slot_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist",
+                "{{booked_slot_id}}"
+              ]
+            },
+            "description": "ERROR TEST: Try to delete a booked slot - Should return 400 error\n\n**Note:** First book a slot or use an existing booked slot ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authorization Tests",
+      "item": [
+        {
+          "name": "Error: No Authorization Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "ERROR TEST: Access without token - Should return 401 Unauthorized"
+          }
+        },
+        {
+          "name": "Error: Client User Access",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "ERROR TEST: Access as client (non-therapist) - Should return 403 Forbidden\n\n**Note:** Get a client user token and set it as `client_token` environment variable"
+          }
+        },
+        {
+          "name": "Error: Invalid Token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid_token_123"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/slots/therapist/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "therapist"
+              ]
+            },
+            "description": "ERROR TEST: Access with invalid token - Should return 401 Unauthorized"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "slot_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "booked_slot_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "client_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

@@ -9,3 +9,4 @@
 **/celerybeat-schedule*
 **credentials/google-service.json
 **/.postman
+**/media/
