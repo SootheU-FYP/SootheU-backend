@@ -22,6 +22,8 @@ channels = "*"
 channels-redis = "*"
 huggingface-hub = "*"
 requests = "*"
+transformers = "*"
+
 
 [dev-packages]
 
