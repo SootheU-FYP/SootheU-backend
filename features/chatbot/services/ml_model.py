@@ -15,7 +15,7 @@ os.environ["TRANSFORMERS_OFFLINE"] = "1"
 # =========================
 # CONFIG
 # =========================
-BASE_MODEL_NAME = r"D:\huggingface\hub\models--mistralai--Mistral-7B-Instruct-v0.3\snapshots\c170c708c41dac9275d15a8fff4eca08d52bab71"
+BASE_MODEL_NAME = r"E:\1_Khizra_Doc\1. SootheU FYP\8. Development\huggingface\mistral"
 ADAPTER_PATH = "features/chatbot/outputs"
 
 SYSTEM_PROMPT = """You are SootheU, a CBT mental health assistant.
@@ -151,7 +151,6 @@ def get_model():
                 base_model = AutoModelForCausalLM.from_pretrained(
                     BASE_MODEL_NAME,
                     local_files_only=True,
-                    quantization_config=bnb_config,
                     device_map="cpu",
                 )
                 print(f"✅ Base model loaded on CPU (quantized)")
@@ -268,7 +267,7 @@ Respond in a CBT-style supportive, short response.
         with torch.no_grad():
             outputs = model.generate(
                 **inputs,
-                max_new_tokens=80,
+                max_new_tokens=30,
                 do_sample=True,
                 temperature=0.7,
                 top_p=0.9,
