@@ -22,6 +22,9 @@ channels = "*"
 channels-redis = "*"
 huggingface-hub = "*"
 requests = "*"
+transformers = "*"
+peft = "*"
+bitsandbytes = "*"
 
 [dev-packages]
 
